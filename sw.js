@@ -1,6 +1,6 @@
 // Permite usar la app sin conexión (gimnasio sin cobertura).
 // Al cambiar la app, sube VERSION para que el móvil descargue la nueva.
-const VERSION = "fuerza-v1";
+const VERSION = "fuerza-v2";
 const ARCHIVOS = ["./", "index.html", "manifest.json", "icono-192.png", "icono-512.png"];
 
 self.addEventListener("install", e => {

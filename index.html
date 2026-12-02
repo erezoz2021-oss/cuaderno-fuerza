@@ -83,6 +83,18 @@ textarea{min-height:70px}
 .lbl{font-size:13px;color:var(--mut);margin-top:10px}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--ln);cursor:pointer}
 .chk:last-child{border-bottom:0}
+details.wu{background:var(--sf);border-radius:12px;padding:0 12px;margin:8px 0}
+details.wu>summary{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 0;cursor:pointer;list-style:none}
+details.wu>summary::-webkit-details-marker{display:none}
+details.wu>summary small{color:var(--mut);white-space:nowrap}
+details.wu>summary b::before{content:"▸ ";color:var(--mut)}details.wu[open]>summary b::before{content:"▾ "}
+.wug{font:700 12px Barlow;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:10px 0 2px}
+.wur{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--ln);cursor:pointer}
+.wn{width:22px;height:22px;border-radius:11px;border:1px solid var(--ln);display:grid;place-items:center;font:600 12px Barlow}
+.wur.on .wn{background:var(--grn);border-color:var(--grn);color:#fff}.wur.on .wt{opacity:.55;text-decoration:line-through}
+.wt{font-weight:600}.wc{font-size:13px;color:var(--mut);margin-top:2px}
+.wq{font-weight:700;color:var(--blue);font-size:15px;margin-top:1px}
+.wtb{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:18px;height:36px;padding:0 12px;font:600 15px Barlow;white-space:nowrap;cursor:pointer}
 .chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--grn)}
 .btn{display:block;width:100%;height:52px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:700 20px "Barlow Condensed";cursor:pointer;margin-top:18px}
 .btn.sec{background:var(--sf);color:var(--ink)}
@@ -173,7 +185,7 @@ body{padding-top:env(safe-area-inset-top,0px)}
 <script>
 {
 /* ---------- PLAN (ACSM 2026 + decisiones del usuario) ---------- */
-const BL={W:{n:"Calentamiento",c:"var(--gry)",min:12},P:{n:"Potencia",c:"var(--yel)",min:7},F:{n:"Fuerza",c:"var(--red)",min:20},H:{n:"Hipertrofia",c:"var(--blue)",min:45},C:{n:"Core",c:"var(--grn)",min:5},Z:{n:"Cardio Z2",c:"var(--crd)",min:30}};
+const BL={W:{n:"Calentamiento",c:"var(--gry)",min:12},P:{n:"Potencia",c:"var(--yel)",min:7},F:{n:"Fuerza",c:"var(--red)",min:20},H:{n:"Hipertrofia",c:"var(--blue)",min:45},C:{n:"Core",c:"var(--grn)",min:5},M:{n:"Movilidad y core",c:"var(--grn)",min:15},Z:{n:"Cardio Z2",c:"var(--crd)",min:30}};
 const EX={
 balon:{n:"Lanzamiento de balón medicinal de pecho",k:"power",u:"kg balón",cue:"Contra la pared, máxima intención de velocidad. Corta si cae la velocidad."},
 incSmith:{n:"Press inclinado en Smith",k:"w",inc:2.5,m:["pecho"],cue:"Bajada 2 s controlada, sin rebote. Aproximaciones antes: 40 → 60 → 75%."},
@@ -215,7 +227,73 @@ PB:{n:"Pierna B",sub:"Zancadas + femoral doble",slots:[S("salto","P",4,4,4,null,
 RUN:{n:"Carrera",sub:"30 min en zona 3–4"},OPT:{n:"Opcional",sub:"Z2 largo + movilidad y core"},REST:{n:"Descanso",sub:"Recuperar también es entrenar"}};
 const WEEK=["REST","TA","PA","TB","RUN","PB","OPT"];/* getDay(): 0=domingo */
 const DLAB=["L","M","X","J","V","S","D"];
-const WARM=["Elíptica o bici 5 min en Z2, subiendo el ritmo","Gato-camello suave ×8, sin forzar los extremos","Rotaciones torácicas en cuadrupedia, 6 por lado","Círculos de cadera, 6 por lado","Paso de hombros con banda ×10","Movilidad de tobillo contra la pared, 8 por lado","Dead bug 2×6 por lado","Puente de glúteo 2×10","Separaciones con banda 2×15","Series de aproximación al primer ejercicio de fuerza: 40 → 60 → 75%"];
+/* Rutinas guiadas (no se registran). Cada paso: [nombre, dosis, consejo, segundos para el temporizador]. Criterio práctico adaptado a la zona lumbar. */
+const ELIP=["Elíptica o bici progresiva","5 min","Empieza muy suave y termina en Z2: puedes hablar con frases cortas.",300];
+const WU={
+ torso:{n:"Calentamiento de torso",min:12,g:[
+  ["General",[ELIP]],
+  ["Movilidad articular",[
+   ["Círculos de hombros","10 adelante + 10 atrás","Grandes y lentos, brazos sueltos."],
+   ["Gato-camello","8 lentas","Vértebra a vértebra. Sin forzar los extremos en la zona lumbar."],
+   ["Rotación torácica en cuadrupedia","6 por lado","Mano en la nuca; gira la parte alta de la espalda, la cadera quieta."],
+   ["Círculos de cadera de pie","6 por lado","Agárrate a algo y dibuja círculos amplios con la rodilla."]]],
+  ["Activación",[
+   ["Paso de hombros con banda","10","Agarre ancho. Si pincha el hombro, abre más las manos."],
+   ["Separaciones con banda","15","Brazos estirados, junta las escápulas, costillas abajo."],
+   ["Rotación externa con banda","12 por lado","Codo pegado al costado; gira el antebrazo hacia fuera."],
+   ["Flexión escapular","10","En plancha alta o contra el banco: solo se mueven las escápulas."]]]]},
+ pierna:{n:"Calentamiento de pierna",min:12,g:[
+  ["General",[ELIP]],
+  ["Movilidad articular",[
+   ["Balanceo de pierna adelante-atrás","10 por lado","Agárrate; la pierna oscila suelta y la espalda no se mueve."],
+   ["Balanceo de pierna lateral","10 por lado","Cruza por delante del cuerpo y abre hacia fuera."],
+   ["Gato-camello","8 lentas","Vértebra a vértebra, sin forzar los extremos."],
+   ["Tobillo contra la pared","8 por lado","Lleva la rodilla a la pared sin levantar el talón."],
+   ["Flexor de cadera en semiarrodillado","2 × 20 s por lado","Aprieta el glúteo de la pierna de atrás; no arquees la zona lumbar.",20]]],
+  ["Activación",[
+   ["Puente de glúteo","2 × 10, 2 s arriba","Empuja con los talones; sube con el glúteo, no arqueando la espalda."],
+   ["Paso lateral con banda","2 × 10 pasos por lado","Banda en las rodillas, rodillas hacia fuera, tronco quieto."],
+   ["Bird dog","6 por lado, 3 s arriba","Brazo y pierna contrarios, cadera nivelada como una mesa."],
+   ["Zancada atrás sin peso","6 por lado","Bajada lenta: prepara la búlgara y las zancadas."]]]]},
+ run:{n:"Calentamiento de carrera",min:10,g:[
+  ["General",[["Trote muy suave","5 min","Más lento que tu ritmo de Z2.",300]]],
+  ["Movilidad dinámica",[
+   ["Balanceo de pierna adelante-atrás","10 por lado","Pierna suelta, espalda quieta."],
+   ["Balanceo de pierna lateral","10 por lado","Amplitud creciente."],
+   ["Tobillo contra la pared","8 por lado","Talón en el suelo."]]],
+  ["Técnica de carrera",[
+   ["Skipping (rodillas altas)","2 × 20 m","Pasos cortos y rápidos, tronco alto."],
+   ["Talones al glúteo","2 × 20 m","Rápido y relajado."],
+   ["Zancada dinámica andando","6 por lado","Tronco vertical, paso controlado."],
+   ["Progresivos","3 × 60–80 m","De suave a ritmo de Z4 sin llegar a esprintar. Vuelve andando."]]]]},
+ movil:{n:"Movilidad y core",min:15,g:[
+  ["Movilidad",[
+   ["Respiración 90/90","5 respiraciones lentas","Tumbado, pies en la pared con caderas y rodillas a 90°. Exhala largo y nota cómo bajan las costillas."],
+   ["Gato-camello","10 lentas","Sin forzar los extremos."],
+   ["Libro abierto (rotación torácica tumbado de lado)","8 por lado","Rodillas juntas y dobladas; abre el brazo siguiendo la mano con la mirada."],
+   ["Flexor de cadera en semiarrodillado","2 × 30 s por lado","Glúteo de atrás apretado, pelvis neutra.",30],
+   ["Figura 4 tumbado (glúteo)","2 × 30 s por lado","Tobillo sobre la rodilla contraria; tira suave del muslo hacia ti.",30],
+   ["Isquios tumbado con banda","2 × 30 s por lado","La otra pierna estirada en el suelo y la espalda apoyada.",30],
+   ["Gemelo en la pared","30 s rodilla estirada + 30 s doblada, por lado","Talón en el suelo.",30],
+   ["Pectoral en el marco de la puerta","2 × 30 s por lado","Codo a la altura del hombro; avanza el cuerpo, no el brazo.",30]]],
+  ["Core para la espalda",[
+   ["Curl-up modificado","5 × 10 s","Una pierna doblada, manos bajo la zona lumbar. Solo despega la cabeza y los hombros.",10],
+   ["Plancha lateral","3 × 10 s por lado","Desde las rodillas si hace falta. Cuerpo en línea.",10],
+   ["Bird dog","6 × 10 s por lado","Cadera nivelada; alarga en lugar de subir.",10]]]]}
+};
+const MOV_DAY={TA:"torso",TB:"torso",PA:"pierna",PB:"pierna",RUN:"run",OPT:"movil"};
+const wuDone=new Set();/* solo en pantalla, no se guarda */
+function approach(dayKey){const sl=DAYS[dayKey].slots||[],p=sl.find(x=>x.b==="P"),f=sl.find(x=>x.b==="F"),out=[];
+  if(p)out.push([EX[p.ex].n+" (aproximación)","2 × 3 suaves","Rápido pero sin buscar el máximo: prepara la potencia."]);
+  if(f)out.push([EX[f.ex].n+" (series de aproximación)","50% × 8 · 70% × 4 · 85% × 2","1 min de descanso entre ellas. No cuentan como series."]);
+  return out}
+function routine(key,dayKey,open){
+  const R=WU[key],groups=R.g.slice();if(dayKey&&(key==="torso"||key==="pierna"))groups.push(["Específico",approach(dayKey)]);
+  let n=0;const tot=groups.reduce((a,g)=>a+g[1].length,0);
+  let h='<details class="wu"'+(open?" open":"")+'><summary><b>'+esc(R.n)+'</b><small>≈ '+R.min+' min · '+tot+' ejercicios</small></summary>';
+  groups.forEach(([gn,items])=>{h+='<div class="wug">'+esc(gn)+'</div>';items.forEach(it=>{n++;const id=key+"-"+n;
+    h+='<div class="wur'+(wuDone.has(id)?" on":"")+'" data-act="wu" data-v="'+id+'"><span class="wn">'+n+'</span><div><div class="wt">'+esc(it[0])+'</div><div class="wq">'+esc(it[1])+'</div><div class="wc">'+esc(it[2])+'</div></div>'+(it[3]?'<button class="wtb" data-act="wut" data-v="'+it[3]+'" data-l="'+esc(it[0])+'">▶ '+(it[3]>=60?it[3]/60+" min":it[3]+" s")+'</button>':"<span></span>")+'</div>'})});
+  return h+'</details>'}
 const CARDIO=["Elíptica 15 min en Z2","Escaleras 15 min en Z2"];
 const MUS=[["pecho",10],["espalda",10],["hombro",10],["cuádriceps",10],["glúteo",10],["femoral",10],["gemelo",10],["bíceps",6],["tríceps",6]];
 const LADDER=["Suelo","Pie elevado","Pie elevado + pausa 2 s","Pie elevado + pausa + mancuerna"];
@@ -414,9 +492,9 @@ function weekStrip(sel){
   return h+'</div>';
 }
 function barbell(dayKey){
-  const d=DAYS[dayKey];let keys=d.slots?["W","P","F","H","C","Z"]:dayKey==="RUN"?["W","Z"]:dayKey==="OPT"?["Z","C"]:[];
+  const d=DAYS[dayKey];let keys=d.slots?["W","P","F","H","C","Z"]:dayKey==="RUN"?["W","Z"]:dayKey==="OPT"?["Z","M"]:[];
   if(!keys.length)return"";
-  const mins={...Object.fromEntries(Object.entries(BL).map(([k,v])=>[k,v.min]))};if(dayKey==="RUN")mins.Z=30;if(dayKey==="OPT")mins.Z=50;
+  const mins={...Object.fromEntries(Object.entries(BL).map(([k,v])=>[k,v.min]))};if(dayKey==="RUN"){mins.Z=30;mins.W=10}if(dayKey==="OPT")mins.Z=50;
   const tot=keys.reduce((a,k)=>a+mins[k],0);
   const pl=keys.map(k=>{const w=Math.max(16,Math.round(mins[k]*1.3)),h=k==="H"||k==="F"?140:k==="Z"?120:k==="P"?104:90;
     return '<div class="pl" style="width:'+w+'px;height:'+h+'px;background:'+BL[k].c+'" title="'+BL[k].n+'">'+(w>=22?mins[k]+"′":"")+'</div>'}).join("");
@@ -443,9 +521,10 @@ function vHoy(){
   if(!synced&&doneCount()>=3&&(bd==null||bd>=7))h+='<div class="banner"><b>Toca copia de seguridad</b> ('+(bd==null?"aún no has hecho ninguna":"la última fue hace "+bd+" días")+'). Guárdala en la carpeta entrenamiento/datos del ordenador. <button class="btn small sec" data-act="export">Exportar copia</button></div>';
   h+=deloadBanner()+weekStrip(dk)+barbell(dk);
   if(dk==="REST")return h+'<div class="empty">Hoy toca descansar. Si quieres moverte, un paseo tranquilo.<br>Elige otro día arriba si has cambiado el orden.</div>';
-  if(!d.slots)return h+'<button class="btn" data-act="start" data-v="'+dk+'">Registrar '+esc(d.n.toLowerCase())+'</button>';
+  if(!d.slots)return h+(MOV_DAY[dk]?routine(MOV_DAY[dk],dk,false):"")+'<button class="btn" data-act="start" data-v="'+dk+'">Registrar '+esc(d.n.toLowerCase())+'</button>';
   const doneToday=st.sessions[today()+"-"+dk];
   h+='<button class="btn" data-act="start" data-v="'+dk+'">'+(doneToday&&doneToday.status==="done"?"Reabrir la sesión de hoy":"Empezar sesión")+'</button>';
+  h+=routine(MOV_DAY[dk],dk,false);
   let cur="";
   d.slots.forEach(slot=>{
     if(slot.b!==cur){cur=slot.b;h+='<div class="blk"><div class="bh" style="--c:'+BL[cur].c+'"><h3>'+BL[cur].n+'</h3></div></div>'}
@@ -462,13 +541,14 @@ function vSession(){
   const s=act(),d=DAYS[s.day];
   let h='<p class="sub">'+esc(fdate(s.date))+' · Semana '+s.week+(s.deload?" · descarga":"")+'</p><h1>'+esc(d.n)+'</h1>';
   if(!d.slots)return h+vLite(s);
-  h+=blockHead("W")+'<div class="card">'+WARM.map((w,i)=>'<label class="chk"><input type="checkbox" data-act="warm" data-v="'+i+'"'+(s.warm.includes(i)?" checked":"")+'><span>'+esc(w)+'</span></label>').join("")+'</div>';
+  h+=blockHead("W")+routine(MOV_DAY[s.day],s.day,true);
   let cur="";
   d.slots.forEach((slot,i)=>{
     if(slot.b!==cur){cur=slot.b;h+=blockHead(cur)}
     h+=exCard(s,slot,i);
   });
   h+=blockHead("Z")+'<div class="card">'+CARDIO.map((w,i)=>'<label class="chk"><input type="checkbox" data-act="cardio" data-v="'+i+'"'+(s.cardio.includes(i)?" checked":"")+'><span>'+esc(w)+'</span></label>').join("")+'</div>';
+  h+='<p class="sub" style="margin-top:14px">Si te sobra tiempo, la movilidad del sábado también vale al terminar:</p>'+routine("movil",null,false);
   h+='<h2>Cierre</h2><div class="card"><div class="lbl" style="margin-top:0">Molestia lumbar al terminar (0–10)</div>'+chips("close.lumbar",s.close.lumbar,11)+
    '<div class="lbl">Energía de la sesión (1–5)</div>'+chips("close.energy",s.close.energy,5,1)+
    '<div class="lbl">Notas</div><textarea data-f="close.notes" placeholder="Sueño, sensaciones, lo que quieras recordar">'+esc(s.close.notes||"")+'</textarea></div>';
@@ -502,9 +582,9 @@ function exCard(s,slot,i){
 }
 function vLite(s){
   const r=s.run||{};
-  if(s.day==="RUN")return '<div class="card"><div class="grid2"><div><div class="lbl" style="margin-top:0">Minutos</div><input inputmode="decimal" data-f="run.min" value="'+esc(r.min??30)+'"></div><div><div class="lbl" style="margin-top:0">Km</div><input inputmode="decimal" data-f="run.km" value="'+esc(r.km??"")+'"></div></div><div class="lbl">Zona</div>'+chips("run.zone",r.zone,4,2)+'<div class="lbl">Esfuerzo percibido (1–10)</div>'+chips("run.rpe",r.rpe,10,1)+'<div class="lbl">Molestia lumbar (0–10)</div>'+chips("close.lumbar",s.close.lumbar,11)+'<div class="lbl">Notas</div><textarea data-f="close.notes">'+esc(s.close.notes||"")+'</textarea></div><button class="btn" data-act="finish">Guardar carrera</button><button class="btn sec" data-act="cancel">Descartar</button>';
-  const items=["Z2 en elíptica, bici o caminata inclinada","Movilidad: la rutina del calentamiento","Core: dead bug, plancha lateral, bird dog, Pallof"];
-  return '<div class="card"><div class="lbl" style="margin-top:0">Minutos en Z2</div><input inputmode="decimal" data-f="run.min" value="'+esc(r.min??"")+'">'+items.map((w,i)=>'<label class="chk"><input type="checkbox" data-act="cardio" data-v="'+i+'"'+(s.cardio.includes(i)?" checked":"")+'><span>'+esc(w)+'</span></label>').join("")+'<div class="lbl">Notas</div><textarea data-f="close.notes">'+esc(s.close.notes||"")+'</textarea></div><button class="btn" data-act="finish">Guardar</button><button class="btn sec" data-act="cancel">Descartar</button>';
+  if(s.day==="RUN")return routine("run",null,true)+'<div class="card"><div class="grid2"><div><div class="lbl" style="margin-top:0">Minutos</div><input inputmode="decimal" data-f="run.min" value="'+esc(r.min??30)+'"></div><div><div class="lbl" style="margin-top:0">Km</div><input inputmode="decimal" data-f="run.km" value="'+esc(r.km??"")+'"></div></div><div class="lbl">Zona</div>'+chips("run.zone",r.zone,4,2)+'<div class="lbl">Esfuerzo percibido (1–10)</div>'+chips("run.rpe",r.rpe,10,1)+'<div class="lbl">Molestia lumbar (0–10)</div>'+chips("close.lumbar",s.close.lumbar,11)+'<div class="lbl">Notas</div><textarea data-f="close.notes">'+esc(s.close.notes||"")+'</textarea></div><button class="btn" data-act="finish">Guardar carrera</button><button class="btn sec" data-act="cancel">Descartar</button>';
+  const items=["Z2 en elíptica, bici o caminata inclinada","Movilidad y core (rutina de arriba)"];
+  return routine("movil",null,true)+'<div class="card"><div class="lbl" style="margin-top:0">Minutos en Z2</div><input inputmode="decimal" data-f="run.min" value="'+esc(r.min??"")+'">'+items.map((w,i)=>'<label class="chk"><input type="checkbox" data-act="cardio" data-v="'+i+'"'+(s.cardio.includes(i)?" checked":"")+'><span>'+esc(w)+'</span></label>').join("")+'<div class="lbl">Notas</div><textarea data-f="close.notes">'+esc(s.close.notes||"")+'</textarea></div><button class="btn" data-act="finish">Guardar</button><button class="btn sec" data-act="cancel">Descartar</button>';
 }
 function volume(){
   const m=monday(new Date()),from=ymd(m),to=ymd(addD(m,6)),v={};MUS.forEach(([k])=>v[k]=0);
@@ -648,7 +728,7 @@ function vGuia(){
   '<div class="rule"><b>Volumen</b><p>10–20 series por músculo y semana. Las primeras 8 semanas el número de series no cambia: solo progresa la carga.</p></div>'+
   '<div class="rule"><b>Semana de descarga</b><p>Cuando lo pidan las señales (varios ejercicios estancados, cansancio, espalda cargada): mismo peso, la mitad de series, RIR 4.</p><label class="chk"><input type="checkbox" data-act="deload"'+(isDeload()?" checked":"")+'><span>Estoy en semana de descarga</span></label></div>'+
   '<div class="rule"><b>Inicio del plan</b><p>Las semanas 1–2 son de calibración (RIR 3–4). Se fija sola el día de tu primera sesión.</p><input type="date" data-f="startDate" value="'+esc(sd)+'"></div>'+
-  '<div class="rule"><b>Calentamiento</b><p>'+WARM.map(esc).join(" · ")+'</p></div>';
+  '<div class="rule"><b>Calentamiento y movilidad</b><p>Calentamiento general, movilidad articular, activación y series de aproximación. No se registra: toca cada ejercicio para marcarlo mientras lo haces, y usa ▶ en los que van por tiempo. Es criterio práctico adaptado a tu zona lumbar (sin flexión cargada ni estiramientos agresivos de espalda).</p>'+routine("torso","TA",false)+routine("pierna","PA",false)+routine("run",null,false)+routine("movil",null,false)+'</div>';
 }
 
 /* ---------- eventos ---------- */
@@ -681,6 +761,8 @@ document.addEventListener("click",ev=>{
     const fb=document.querySelector('[data-act="finish"]');if(fb){const dn=Object.values(s.ex).reduce((a2,e2)=>a2+e2.sets.filter(y=>y.done).length,0),tt=Object.values(s.ex).reduce((a2,e2)=>a2+e2.sets.length,0);fb.textContent="Terminar sesión ("+dn+"/"+tt+" series)"}}
   else if(a==="chip"&&s){const f=b.dataset.f,n=+v,cur=getPath(s,f);setPath(s,f,cur===n?null:n);saveSession(s);
     b.parentElement.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",getPath(s,f)===+c.dataset.v))}
+  else if(a==="wut"){ev.stopPropagation();startTimer(+v,b.dataset.l)}
+  else if(a==="wu"){wuDone.has(v)?wuDone.delete(v):wuDone.add(v);b.classList.toggle("on",wuDone.has(v))}
   else if(a==="tadd"&&st.timer){st.timer.end+= +v*1000;st.timer.beeped=false;tick()}
   else if(a==="tskip"){st.timer=null;tick()}
   else if(a==="del"){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Pulsa otra vez para borrar";return}
