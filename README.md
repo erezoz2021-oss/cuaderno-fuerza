@@ -26,6 +26,13 @@ Configuración (una vez en cada dispositivo):
 
 La clave se guarda solo en ese dispositivo y nunca se sube a ningún repositorio.
 
+## Plan
+
+Vistazo por grupo muscular (series directas por semana y qué ejercicios las aportan) y lista de
+ejercicios de cada día. En cada uno, «Cambiar» permite ponerle otro nombre, cambiarlo por otro del
+catálogo o crear uno nuevo. La personalización se guarda en `settings.plan` (`names`, `custom`,
+`slots`) y viaja en `sesiones.json` con la sincronización.
+
 ## Análisis
 
 Fuerza estimada (1RM de Epley) por ejercicio, estado de cada ejercicio (progresa, estable,
