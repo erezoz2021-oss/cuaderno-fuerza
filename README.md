@@ -33,6 +33,11 @@ ejercicios de cada día. En cada uno, «Cambiar» permite ponerle otro nombre, c
 catálogo o crear uno nuevo. La personalización se guarda en `settings.plan` (`names`, `custom`,
 `slots`) y viaja en `sesiones.json` con la sincronización.
 
+Los calentamientos y la rutina de movilidad también se pueden cambiar (nombre, cantidad, consejo,
+temporizador, orden, quitar o añadir pasos, imagen y vídeo). Se guardan en `settings.plan.wu`
+(una copia completa de cada rutina cambiada); la imagen y el vídeo de cada paso van en
+`settings.plan.media` / `.video` con su id `w-…`, compartido entre rutinas.
+
 ## Imágenes de los ejercicios
 
 - `img/ex/` — dibujo y/o foto por defecto de cada ejercicio (reducidos); `img/media.json` dice cuál es cuál.

@@ -347,29 +347,40 @@ const WU={
 const MOV_DAY={TA:"torso",TB:"torso",PA:"pierna",PB:"pierna",RUN:"run",OPT:"movil"};
 const wuDone=new Set();/* solo en pantalla, no se guarda */
 function approach(dayKey){const sl=DAYS[dayKey].slots||[],p=sl.find(x=>x.b==="P"),f=sl.find(x=>x.b==="F"),out=[];
-  if(p){const a=[EX[p.ex].n+" (aproximación)","2 × 3 suaves","Rápido pero sin buscar el máximo: prepara la potencia."];a.ex=p.ex;out.push(a)}
-  if(f){const a=[EX[f.ex].n+" (series de aproximación)","50% × 8 · 70% × 4 · 85% × 2","1 min de descanso entre ellas. No cuentan como series."];a.ex=f.ex;out.push(a)}
+  if(p)out.push({n:EX[p.ex].n+" (aproximación)",q:"2 × 3 suaves",c:"Rápido pero sin buscar el máximo: prepara la potencia.",ex:p.ex});
+  if(f)out.push({n:EX[f.ex].n+" (series de aproximación)",q:"50% × 8 · 70% × 4 · 85% × 2",c:"1 min de descanso entre ellas. No cuentan como series.",ex:f.ex});
   return out}
-/* imagen de cada paso del calentamiento: Free Exercise DB (dominio público) o wger (CC BY-SA 4.0); x = la del ejercicio del plan */
+/* imagen por defecto de cada paso del calentamiento: Free Exercise DB (dominio público) o wger (CC BY-SA 4.0); x = la del ejercicio del plan */
 const WIMG={"Elíptica o bici progresiva":{"i":["f-Elliptical_Trainer-0.jpg","f-Elliptical_Trainer-1.jpg"]},"Trote muy suave":{"i":["f-Jogging_Treadmill-0.jpg","f-Jogging_Treadmill-1.jpg"]},"Círculos de hombros":{"i":["f-Arm_Circles-0.jpg","f-Arm_Circles-1.jpg"]},"Gato-camello":{"i":["f-Cat_Stretch-0.jpg","f-Cat_Stretch-1.jpg"]},"Rotación torácica en cuadrupedia":{"i":["f-Worlds_Greatest_Stretch-0.jpg","f-Worlds_Greatest_Stretch-1.jpg"]},"Círculos de cadera de pie":{"i":["f-Standing_Hip_Circles-0.jpg","f-Standing_Hip_Circles-1.jpg"]},"Paso de hombros con banda":{"i":["f-Round_The_World_Shoulder_Stretch-0.jpg","f-Round_The_World_Shoulder_Stretch-1.jpg"]},"Separaciones con banda":{"i":["f-Band_Pull_Apart-0.jpg","f-Band_Pull_Apart-1.jpg"]},"Rotación externa con banda":{"i":["f-External_Rotation_with_Band-0.jpg","f-External_Rotation_with_Band-1.jpg"]},"Flexión escapular":{"i":["f-Incline_Push-Up-0.jpg","f-Incline_Push-Up-1.jpg"]},"Balanceo de pierna adelante-atrás":{"i":["f-Front_Leg_Raises-0.jpg","f-Front_Leg_Raises-1.jpg"]},"Balanceo de pierna lateral":{"i":["f-Side_Leg_Raises-0.jpg","f-Side_Leg_Raises-1.jpg"]},"Tobillo contra la pared":{"i":["w-1804-691c69b8-c3db-4177-8435-dd3a97d88542.jpg"],"a":"Davidgj32"},"Flexor de cadera en semiarrodillado":{"i":["f-Kneeling_Hip_Flexor-0.jpg","f-Kneeling_Hip_Flexor-1.jpg"]},"Puente de glúteo":{"i":["f-Butt_Lift_Bridge-0.jpg","f-Butt_Lift_Bridge-1.jpg"]},"Paso lateral con banda":{"i":["f-Monster_Walk-0.jpg","f-Monster_Walk-1.jpg"]},"Zancada atrás sin peso":{"i":["f-Crossover_Reverse_Lunge-0.jpg","f-Crossover_Reverse_Lunge-1.jpg"]},"Skipping (rodillas altas)":{"i":["f-Fast_Skipping-0.jpg","f-Fast_Skipping-1.jpg"]},"Talones al glúteo":{"i":["f-Single_Leg_Butt_Kick-0.jpg","f-Single_Leg_Butt_Kick-1.jpg"]},"Zancada dinámica andando":{"i":["f-Bodyweight_Walking_Lunge-0.jpg","f-Bodyweight_Walking_Lunge-1.jpg"]},"Progresivos":{"i":["f-Wind_Sprints-0.jpg","f-Wind_Sprints-1.jpg"]},"Respiración 90/90":{"i":["f-90_90_Hamstring-0.jpg","f-90_90_Hamstring-1.jpg"]},"Libro abierto (rotación torácica tumbado de lado)":{"i":["f-Side-Lying_Floor_Stretch-0.jpg","f-Side-Lying_Floor_Stretch-1.jpg"]},"Figura 4 tumbado (glúteo)":{"i":["w-1869-c49187bd-9f90-4a7a-b25e-1d50e857a104.jpg"],"a":"Davidgj32"},"Isquios tumbado con banda":{"i":["f-Lying_Hamstring-0.jpg","f-Lying_Hamstring-1.jpg"]},"Gemelo en la pared":{"i":["f-Calf_Stretch_Hands_Against_Wall-0.jpg","f-Calf_Stretch_Hands_Against_Wall-1.jpg"]},"Pectoral en el marco de la puerta":{"i":["f-One_Arm_Against_Wall-0.jpg","f-One_Arm_Against_Wall-1.jpg"]},"Curl-up modificado":{"x":"curlUp"},"Plancha lateral":{"x":"planchaLat"},"Bird dog":{"x":"birddog"}};
-const WUI={};
-function wuMedia(it){if(it.ex)return media(it.ex);const w=WIMG[it[0]];if(!w)return null;if(w.x)return media(w.x);
+/* Los pasos se pueden cambiar en Plan. Cada paso: {id, n nombre, q dosis, c consejo, s segundos del temporizador}.
+   El id ("w-…") es la clave de su imagen y vídeo en settings.plan.media / .video, compartida entre rutinas. */
+const wslug=s=>"w-"+s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const WDEF={};/* id -> nombre original (para la imagen por defecto) */
+Object.values(WU).forEach(R=>R.g.forEach(g=>g[1].forEach(it=>{WDEF[wslug(it[0])]=it[0]})));
+function wuDefault(key){return WU[key].g.map(([gn,items])=>[gn,items.map(it=>({id:wslug(it[0]),n:it[0],q:it[1],c:it[2],s:it[3]||0}))])}
+function wuList(key){const w=(st.settings.plan||{}).wu;return w&&w[key]?w[key]:wuDefault(key)}
+function wuEdit(key){const p=myPlan();p.wu=p.wu||{};if(!p.wu[key])p.wu[key]=wuDefault(key);return p.wu[key]}
+function wBase(id){const w=WIMG[WDEF[id]];if(!w)return null;if(w.x)return media(w.x);
   return{imgs:w.i.map(f=>"img/ex/"+f),kind:"Foto",credit:w.a?"Foto: "+w.a+" (CC BY-SA 4.0), vía wger.de":"Foto: Free Exercise DB (dominio público)"}}
-function wuThumb(id,it){const m=wuMedia(it);if(!m)return'<span class="thumb wu mini empty"></span>';
+const WUI={};
+function wuThumb(id,it,cls){const m=media(it.ex||it.id);if(!m)return'<span class="thumb '+(cls||"wu")+' mini empty"></span>';
   const im=u=>'<img src="'+esc(u)+'" alt="" loading="lazy"'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>';
-  return'<button class="thumb wu'+(m.kind==="Dibujo"?" draw":"")+'" data-act="wfi" data-v="'+esc(id)+'" aria-label="Ver cómo se hace">'+im(m.imgs[0])+(m.imgs[1]?im(m.imgs[1]):"")+'</button>'}
-function openWFicha(id){const it=WUI[id];if(!it)return;if(it.ex&&EX[it.ex])return openFicha(it.ex);const m=wuMedia(it),d=$("#ficha");
-  let h='<div class="fi"><button class="x" data-act="fclose" aria-label="Cerrar">×</button><h3>'+esc(it[0])+'</h3><p class="sub">'+esc(it[1])+'</p>';
+  return'<button class="thumb '+(cls||"wu")+(m.kind==="Dibujo"?" draw":"")+'" data-act="wfi" data-v="'+esc(id)+'" aria-label="Ver cómo se hace">'+im(m.imgs[0])+(m.imgs[1]?im(m.imgs[1]):"")+'</button>'}
+function openWFicha(id){const it=WUI[id];if(!it)return;if(it.ex&&EX[it.ex])return openFicha(it.ex);const m=media(it.id),d=$("#ficha"),vid=(myPlan().video||{})[it.id];
+  let h='<div class="fi"><button class="x" data-act="fclose" aria-label="Cerrar">×</button><h3>'+esc(it.n)+'</h3><p class="sub">'+esc(it.q)+'</p>';
   if(m)h+='<div class="frames'+(m.imgs.length<2?" one":"")+(m.kind==="Dibujo"?" draw":"")+'">'+m.imgs.slice(0,2).map((u,i)=>'<figure><img src="'+esc(u)+'" alt=""'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>'+(m.imgs.length>1?'<figcaption>'+(i?"Posición final":"Posición inicial")+'</figcaption>':"")+'</figure>').join("")+'</div>';
-  h+='<div class="lbl">Cómo se hace</div><p class="cue">'+esc(it[2])+'</p>';
+  else h+='<p class="sub">Sin imagen. Puedes añadirla en Plan → Calentamiento y movilidad.</p>';
+  h+='<div class="lbl">Cómo se hace</div>'+(it.c?'<p class="cue">'+esc(it.c)+'</p>':'<p class="sub">Sin indicaciones todavía.</p>');
+  if(vid)h+='<a class="btn small sec" href="'+esc(vid)+'" target="_blank" rel="noopener">▶ Ver vídeo</a>';
   if(m)h+='<p class="src">'+esc(m.credit)+'</p>';
   d.innerHTML=h+'</div>';d.showModal();ownFallback(d)}
+const fsecs=s=>s>=60&&s%60===0?s/60+" min":s+" s";
 function routine(key,dayKey,open){
-  const R=WU[key],groups=R.g.slice();if(dayKey&&(key==="torso"||key==="pierna"))groups.push(["Específico",approach(dayKey)]);
+  const R=WU[key],groups=wuList(key).slice();if(dayKey&&(key==="torso"||key==="pierna"))groups.push(["Específico",approach(dayKey)]);
   let n=0;const tot=groups.reduce((a,g)=>a+g[1].length,0);
   let h='<details class="wu"'+(open?" open":"")+'><summary><b>'+esc(R.n)+'</b><small>≈ '+R.min+' min · '+tot+' ejercicios</small></summary>';
-  groups.forEach(([gn,items])=>{h+='<div class="wug">'+esc(gn)+'</div>';items.forEach(it=>{n++;const id=key+"-"+n;WUI[id]=it;
-    h+='<div class="wur'+(wuDone.has(id)?" on":"")+'" data-act="wu" data-v="'+id+'"><span class="wn">'+n+'</span>'+wuThumb(id,it)+'<div><div class="wt">'+esc(it[0])+'</div><div class="wq">'+esc(it[1])+'</div><div class="wc">'+esc(it[2])+'</div></div>'+(it[3]?'<button class="wtb" data-act="wut" data-v="'+it[3]+'" data-l="'+esc(it[0])+'">▶ '+(it[3]>=60?it[3]/60+" min":it[3]+" s")+'</button>':"<span></span>")+'</div>'})});
+  groups.forEach(([gn,items])=>{if(!items.length)return;h+='<div class="wug">'+esc(gn)+'</div>';items.forEach(it=>{n++;const id=key+"-"+n;WUI[id]=it;
+    h+='<div class="wur'+(wuDone.has(id)?" on":"")+'" data-act="wu" data-v="'+id+'"><span class="wn">'+n+'</span>'+wuThumb(id,it)+'<div><div class="wt">'+esc(it.n)+'</div><div class="wq">'+esc(it.q)+'</div><div class="wc">'+esc(it.c)+'</div></div>'+(it.s?'<button class="wtb" data-act="wut" data-v="'+it.s+'" data-l="'+esc(it.n)+'">▶ '+fsecs(it.s)+'</button>':"<span></span>")+'</div>'})});
   return h+'</details>'}
 const CARDIO=["Elíptica 15 min en Z2","Escaleras 15 min en Z2"];
 const MUS=[["pecho",10],["espalda",10],["hombro",10],["cuádriceps",10],["glúteo",10],["femoral",10],["gemelo",10],["bíceps",6],["tríceps",6]];
@@ -403,6 +414,7 @@ const MEDIA0={"balon":{"f":["f-Medicine_Ball_Chest_Pass-0.jpg","f-Medicine_Ball_
 const FE_RAW="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/";
 const ownURL=f=>new URL("mis-fotos/"+f,location.href).href;
 function media(id){const o=(myPlan().media||{})[id],m=MEDIA0[id]||{};
+  if(id.startsWith("w-")&&!(o&&(o.t==="fe"||o.t==="wg"||o.t==="own"||o.t==="none")))return wBase(id);
   const D=()=>m.d?{imgs:m.d.map(f=>"img/ex/"+f),kind:"Dibujo",credit:"Dibujo: Everkinetic (CC BY-SA 3.0), vía wger.de"}:null;
   const F=()=>m.f?{imgs:m.f.map(f=>"img/ex/"+f),kind:"Foto",credit:"Foto: Free Exercise DB (dominio público)"}:m.w?{imgs:m.w.map(f=>"img/ex/"+f),kind:"Foto",credit:"Foto: "+m.wa+" ("+m.wl+"), vía wger.de"}:null;
   if(o){if(o.t==="none")return null;if(o.t==="d")return D()||F();if(o.t==="f")return F()||D();
@@ -897,20 +909,42 @@ function vPlan(){
       h+='<div class="pl-row" style="--c:'+BL[sl.b].c+'">'+thumb(sl.ex,"mini")+'<div><div class="pl-n">'+esc(ex.n)+'</div><div class="mut pl-meta">'+BL[sl.b].n+' · '+sl.s+' × '+repTxt(sl)+(ex.m?' · '+esc(ex.m.join(", ")):"")+(ch?' · <span class="pl-tag">cambiado</span>':"")+(rn?' · <span class="pl-tag">nombre tuyo</span>':"")+'</div></div><button class="wtb" data-act="pedit" data-v="'+key+'">'+(st.pedit===key?"Cerrar":"Cambiar")+'</button></div>';
       if(st.pedit===key)h+=editor(dk,i,sl)});
     h+='</div>'});
+  h+='<h2>Calentamiento y movilidad</h2><p class="sub">Cambia, quita o añade pasos y elige su imagen o vídeo. La imagen y el vídeo de un paso valen en todas las rutinas donde aparece.</p>';
+  Object.keys(WU).forEach(key=>{const L=wuList(key),mod=!!((st.settings.plan||{}).wu||{})[key];
+    h+='<div class="card pl-day"><div class="pl-h"><b>'+esc(WU[key].n)+'</b><span class="mut">'+(mod?'<span class="pl-tag">cambiado</span>':"≈ "+WU[key].min+" min")+'</span></div>';
+    L.forEach(([gn,items],gi)=>{h+='<div class="wug">'+esc(gn)+'</div>';
+      items.forEach((it,ii)=>{const ek="w|"+key+"|"+gi+"|"+ii,rid="pw-"+key+"-"+gi+"-"+ii;WUI[rid]=it;
+        h+='<div class="pl-row" style="--c:var(--ln)">'+wuThumb(rid,it,"mini")+'<div><div class="pl-n">'+esc(it.n)+'</div><div class="mut pl-meta">'+esc(it.q)+(it.s?' · ⏱ '+fsecs(it.s):"")+((myPlan().video||{})[it.id]?' · ▶ vídeo':"")+'</div></div><button class="wtb" data-act="pedit" data-v="'+ek+'">'+(st.pedit===ek?"Cerrar":"Cambiar")+'</button></div>';
+        if(st.pedit===ek)h+=wEditor(key,gi,ii,it)});
+      h+='<button class="btn small sec" data-act="wadd" data-v="'+key+'|'+gi+'">+ Añadir paso a «'+esc(gn)+'»</button>'});
+    if(mod)h+='<button class="btn small sec" data-act="wreset" data-v="'+key+'">Volver a la rutina original</button>';
+    h+='</div>'});
   h+='<p class="sub">Los cambios valen desde la próxima sesión (la que tengas abierta no cambia) y se sincronizan con el ordenador. El historial de cada ejercicio se conserva aunque lo quites del plan.</p>';
   return h}
+function imgEditor(id){let h="";
+const W=id.startsWith("w-"),wb=W&&wBase(id),m=media(id),M=W?(wb?{f:1}:{}):MEDIA0[id]||{},o=(myPlan().media||{})[id],curT=o&&!(W&&(o.t==="d"||o.t==="f"))?(o.t==="fe"||o.t==="wg"?"lib":o.t):(M.d?"d":(M.f||M.w)?"f":"none"),vid=(myPlan().video||{})[id]||"";
+   const q=M.fn?M.fn.replace(/[_-]+/g," ").toLowerCase():W&&wb&&!WIMG[WDEF[id]].x&&WIMG[WDEF[id]].i[0].startsWith("f-")?WIMG[WDEF[id]].i[0].slice(2,-6).replace(/[_-]+/g," ").toLowerCase():"";
+   const opt=(t,l)=>'<button class="chip'+(curT===t?" on":"")+'" data-act="pimg" data-v="'+t+'" data-x="'+esc(id)+'">'+l+'</button>';
+   h+='<div class="lbl">Imagen (toca para verla en grande)</div><div class="pl-img">'+((W?wThumbBig(id):thumb(id,"big"))||'<div class="noimg">Sin imagen</div>')+'<div><div class="mut" style="font-size:14px">'+(m?esc(m.credit):"Este ejercicio no tiene imagen.")+'</div><div class="seg">'+(M.d?opt("d","Dibujo"):"")+((M.f||M.w)?opt("f",W?"La prevista":"Foto"):"")+(curT==="lib"?opt("lib","De la biblioteca"):"")+(curT==="own"?opt("own","Tu foto"):"")+opt("none","Ninguna")+'</div>'+
+    '<button class="btn small sec" data-act="pfoto" data-v="'+esc(id)+'">📷 Hacer o elegir una foto tuya</button></div></div>'+
+    '<details class="pl-new"><summary>Buscar otra imagen en la biblioteca</summary><p class="sub">Dibujos y fotos libres. La búsqueda va en inglés.</p><div class="srch" style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px"><input id="pQ" value="'+esc(q)+'" placeholder="p. ej. incline press"><button class="btn small" style="margin:0" data-act="psearch" data-v="'+esc(id)+'">Buscar</button></div><div class="sub" id="pResSt"></div><div class="res" id="pRes"></div></details>'+
+    '<div class="lbl">Vídeo (opcional): enlace de YouTube u otra web</div><input id="pVid" value="'+esc(vid)+'" placeholder="https://…"><div class="pl-btns"><button class="btn small" data-act="pvid" data-v="'+esc(id)+'">Guardar vídeo</button></div>'
+  return h}
+function wThumbBig(id){const m=media(id);if(!m)return"";const im=u=>'<img src="'+esc(u)+'" alt=""'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>';return'<span class="thumb big'+(m.kind==="Dibujo"?" draw":"")+'" style="cursor:default">'+im(m.imgs[0])+(m.imgs[1]?im(m.imgs[1]):"")+'</span>'}
+function wEditor(key,gi,ii,it){const v=key+"|"+gi+"|"+ii,L=wuList(key),last=L[gi][1].length-1;
+  let h='<div class="pl-ed"><div class="lbl" style="margin-top:0">Nombre</div><input id="wN" value="'+esc(it.n)+'">'+
+   '<div class="lbl">Cuánto (series, repeticiones o tiempo)</div><input id="wQ" value="'+esc(it.q)+'">'+
+   '<div class="lbl">Consejo</div><input id="wC" value="'+esc(it.c)+'">'+
+   '<div class="lbl">Temporizador en segundos (vacío = sin temporizador)</div><input id="wS" inputmode="numeric" value="'+(it.s||"")+'">'+
+   '<div class="pl-btns"><button class="btn small" data-act="wsave" data-v="'+v+'">Guardar</button>'+(ii>0?' <button class="btn small sec" data-act="wmove" data-v="'+v+'" data-d="-1">↑ Subir</button>':"")+(ii<last?' <button class="btn small sec" data-act="wmove" data-v="'+v+'" data-d="1">↓ Bajar</button>':"")+' <button class="btn small sec" data-act="wdel" data-v="'+v+'">Quitar este paso</button></div>';
+  h+=imgEditor(it.id);
+  return h+'</div>'}
 function editor(dk,i,sl){
   const ex=EX[sl.ex],orig=EX[sl.ex0];
   const opts=Object.keys(EX).filter(id=>okKind(sl.b,EX[id].k)).sort((a,b)=>EX[a].n.localeCompare(EX[b].n,"es"));
   let h='<div class="pl-ed">';
   h+='<div class="lbl" style="margin-top:0">Nombre de este ejercicio</div><input id="pName" value="'+esc(ex.n)+'"><div class="pl-btns"><button class="btn small" data-act="pname" data-v="'+sl.ex+'">Guardar nombre</button>'+((EX0[sl.ex]!=null&&ex.n!==EX0[sl.ex])?' <button class="btn small sec" data-act="pnamereset" data-v="'+sl.ex+'">Nombre original</button>':"")+'</div><p class="sub">El nombre nuevo se usa en toda la app, también en el historial.</p>';
-  {const m=media(sl.ex),M=MEDIA0[sl.ex]||{},o=(myPlan().media||{})[sl.ex],curT=o?(o.t==="fe"||o.t==="wg"?"lib":o.t):(M.d?"d":(M.f||M.w)?"f":"none"),vid=(myPlan().video||{})[sl.ex]||"";
-   const q=M.fn?M.fn.replace(/[_-]+/g," ").toLowerCase():"";
-   const opt=(t,l)=>'<button class="chip'+(curT===t?" on":"")+'" data-act="pimg" data-v="'+t+'" data-x="'+esc(sl.ex)+'">'+l+'</button>';
-   h+='<div class="lbl">Imagen (toca para verla en grande)</div><div class="pl-img">'+(thumb(sl.ex,"big")||'<div class="noimg">Sin imagen</div>')+'<div><div class="mut" style="font-size:14px">'+(m?esc(m.credit):"Este ejercicio no tiene imagen.")+'</div><div class="seg">'+(M.d?opt("d","Dibujo"):"")+((M.f||M.w)?opt("f","Foto"):"")+(curT==="lib"?opt("lib","De la biblioteca"):"")+(curT==="own"?opt("own","Tu foto"):"")+opt("none","Ninguna")+'</div>'+
-    '<button class="btn small sec" data-act="pfoto" data-v="'+esc(sl.ex)+'">📷 Hacer o elegir una foto tuya</button></div></div>'+
-    '<details class="pl-new"><summary>Buscar otra imagen en la biblioteca</summary><p class="sub">Dibujos y fotos libres. La búsqueda va en inglés.</p><div class="srch" style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px"><input id="pQ" value="'+esc(q)+'" placeholder="p. ej. incline press"><button class="btn small" style="margin:0" data-act="psearch" data-v="'+esc(sl.ex)+'">Buscar</button></div><div class="sub" id="pResSt"></div><div class="res" id="pRes"></div></details>'+
-    '<div class="lbl">Vídeo (opcional): enlace de YouTube u otra web</div><input id="pVid" value="'+esc(vid)+'" placeholder="https://…"><div class="pl-btns"><button class="btn small" data-act="pvid" data-v="'+esc(sl.ex)+'">Guardar vídeo</button></div>'}
+  h+=imgEditor(sl.ex);
   h+='<div class="lbl">Cambiar por otro ejercicio</div><select id="pSwap">'+opts.map(id=>'<option value="'+id+'"'+(id===sl.ex?" selected":"")+'>'+esc(EX[id].n)+(EX[id].m?" — "+esc(EX[id].m.join(", ")):"")+(EX[id].custom?" (tuyo)":"")+'</option>').join("")+'</select><div class="pl-btns"><button class="btn small" data-act="pswap" data-v="'+dk+'.'+i+'">Usar este</button>'+(sl.ex!==sl.ex0?' <button class="btn small sec" data-act="preset" data-v="'+dk+'.'+i+'">Volver al previsto: '+esc(orig.n)+'</button>':"")+'</div>';
   h+='<details class="pl-new"><summary>¿No está en la lista? Crear un ejercicio nuevo</summary><div class="lbl">Nombre</div><input id="nName" placeholder="Ej.: Press en máquina convergente">'+
    '<div class="lbl">Tipo</div><select id="nKind">'+KINDS[sl.b].map(([k,t])=>'<option value="'+k+'">'+esc(t)+'</option>').join("")+'</select>'+
@@ -943,9 +977,17 @@ document.addEventListener("click",ev=>{
   else if(a==="anEx"){st.anEx=v;render()}
   else if(a==="pedit"){st.pedit=st.pedit===v?null:v;render()}
   else if(a==="ficha"){openFicha(v)}
+  else if(a==="wsave"){const [k,gi,ii]=v.split("|"),it=wuEdit(k)[+gi][1][+ii],n=$("#wN").value.trim();if(!n){alertBox("Escribe un nombre.");return}
+    const sec=parseInt($("#wS").value,10);it.n=n;it.q=$("#wQ").value.trim();it.c=$("#wC").value.trim();it.s=sec>0?sec:0;st.pedit=null;savePlan();render()}
+  else if(a==="wdel"){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Pulsa otra vez para quitarlo";return}
+    const [k,gi,ii]=v.split("|");wuEdit(k)[+gi][1].splice(+ii,1);st.pedit=null;savePlan();render()}
+  else if(a==="wmove"){const [k,gi,ii]=v.split("|"),L=wuEdit(k)[+gi][1],j=+ii+(+b.dataset.d);if(j<0||j>=L.length)return;[L[+ii],L[j]]=[L[j],L[+ii]];st.pedit="w|"+k+"|"+gi+"|"+j;savePlan();render()}
+  else if(a==="wadd"){const [k,gi]=v.split("|"),L=wuEdit(k)[+gi][1];L.push({id:"w-n"+Date.now().toString(36),n:"Paso nuevo",q:"10",c:"",s:0});st.pedit="w|"+k+"|"+gi+"|"+(L.length-1);savePlan();render()}
+  else if(a==="wreset"){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Pulsa otra vez: se pierden tus cambios en esta rutina";return}
+    delete myPlan().wu[v];st.pedit=null;savePlan();render()}
   else if(a==="wfi"){openWFicha(v)}
   else if(a==="fclose"){$("#ficha").close()}
-  else if(a==="pimg"){const x=b.dataset.x,p=myPlan(),M=MEDIA0[x]||{},def=M.d?"d":(M.f||M.w)?"f":"none";if(v==="lib"||v==="own")return;p.media=p.media||{};if(v===def)delete p.media[x];else p.media[x]={t:v};savePlan();render()}
+  else if(a==="pimg"){const x=b.dataset.x,p=myPlan(),M=MEDIA0[x]||{},def=x.startsWith("w-")?(wBase(x)?"f":"none"):M.d?"d":(M.f||M.w)?"f":"none";if(v==="lib"||v==="own")return;p.media=p.media||{};if(v===def)delete p.media[x];else p.media[x]={t:v};savePlan();render()}
   else if(a==="pfoto"){st.fotoFor=v;$("#foto").click()}
   else if(a==="psearch"){libSearch($("#pQ").value,v)}
   else if(a==="ppick"){const x=(st.libHits||[])[+b.dataset.i];if(!x)return;const p=myPlan();p.media=p.media||{};p.media[v]=x;savePlan();render()}
