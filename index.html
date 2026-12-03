@@ -289,11 +289,11 @@ const S=(ex,b,s,lo,hi,rir,rest,ss)=>({ex,b,s,lo,hi,rir,rest,ss});
 const DAYS={
 TA:{n:"Torso A",sub:"Énfasis horizontal",slots:[S("balon","P",3,5,5,null,90),S("incSmith","F",3,4,6,2,150),S("dominada","F",3,4,6,2,150),S("remoPecho","H",3,8,12,2,90),S("aperturas","H",3,10,15,1,75),S("laterales","H",3,12,15,1,60),S("curl","H",3,10,12,2,0,"A"),S("triPolea","H",3,10,12,2,75,"A"),S("deadbug","C",2,8,8,null,40)]},
 PA:{n:"Pierna A",sub:"Rodilla pesada + femoral sentado",slots:[S("salto","P",4,4,4,null,75),S("bulgara","F",3,6,8,2,150),S("extension","H",3,10,15,2,90),S("femSentado","H",4,10,12,2,90),S("hip","H",3,12,20,2,75),S("gemelo","H",4,10,15,1,60),S("planchaLat","C",2,30,30,null,40)]},
-TB:{n:"Torso B",sub:"Énfasis vertical",slots:[S("pressExpl","P",3,5,5,null,90),S("militar","F",3,5,6,2,150),S("remoPesado","F",3,5,6,2,150),S("jalon","H",3,8,12,2,90),S("pressPlano","H",3,8,12,2,90),S("aperturas","H",2,12,15,1,75),S("laterales","H",3,12,15,1,0,"A"),S("facepull","H",3,12,15,1,60,"A"),S("curlInc","H",3,10,12,2,0,"B"),S("triCabeza","H",3,10,12,2,75,"B"),S("birddog","C",2,8,8,null,40)]},
+TB:{n:"Torso B",sub:"Énfasis vertical",slots:[S("pressExpl","P",3,5,5,null,90),S("militar","F",3,5,6,2,150),S("remoPesado","F",3,5,6,2,150),S("jalon","H",3,8,12,2,90),S("incSmith","H",3,8,12,2,90),S("aperturas","H",2,12,15,1,75),S("laterales","H",3,12,15,1,0,"A"),S("facepull","H",3,12,15,1,60,"A"),S("curlInc","H",3,10,12,2,0,"B"),S("triCabeza","H",3,10,12,2,75,"B"),S("birddog","C",2,8,8,null,40)]},
 PB:{n:"Pierna B",sub:"Zancadas + femoral doble",slots:[S("salto","P",4,4,4,null,75),S("zancadas","F",3,8,8,2,150),S("extension","H",3,12,15,2,90),S("femTumbado","H",3,10,12,2,90),S("femUni","H",3,10,12,2,75),S("hip","H",3,12,20,2,75),S("gemelo","H",4,12,15,1,60),S("pallof","C",2,10,10,null,40)]},
 RUN:{n:"Carrera",sub:"30 min en zona 3–4"},OPT:{n:"Opcional",sub:"Z2 largo + movilidad y core"},REST:{n:"Descanso",sub:"Recuperar también es entrenar"}};
 const EX0=Object.fromEntries(Object.entries(EX).map(([k,v])=>[k,v.n]));
-Object.values(DAYS).forEach(d=>d.slots&&d.slots.forEach(s=>s.ex0=s.ex));
+Object.entries(DAYS).forEach(([dk,d])=>d.slots&&d.slots.forEach(s=>{s.ex0=s.ex;s.dk=dk}));
 const KINDS={P:[["power","Potencia con carga (kg)"],["jump","Salto"]],F:[["w","Con peso (kg × reps)"],["pull","Peso corporal, lastre opcional"]],H:[["w","Con peso (kg × reps)"],["pull","Peso corporal, lastre opcional"]],C:[["core","Core por repeticiones"],["time","Core por tiempo (s)"]]};
 const okKind=(b,k)=>(KINDS[b]||[]).some(x=>x[0]===k)||((b==="F"||b==="H")&&k==="ladder");
 const WEEK=["REST","TA","PA","TB","RUN","PB","OPT"];/* getDay(): 0=domingo */
@@ -595,8 +595,15 @@ function presc(slot,date){
   if(slot.rir!=null&&dl){rirL="4";rirMin=4}
   return {sets,rirL,rirMin,cal,dl};
 }
+/* Si el mismo ejercicio está en otro día con otro rango de repeticiones (p. ej. inclinado en Smith: fuerza en TA, hipertrofia en TB),
+   la sugerencia y la "última vez" usan solo las sesiones de ese mismo día, para no mezclar pesos. */
+function slotEntries(slot,excludeId){
+  const h=entries(slot.ex,excludeId);
+  const mixed=slot.dk&&Object.values(DAYS).some(d=>d.slots&&d.slots.some(o=>o.ex===slot.ex&&(o.lo!==slot.lo||o.hi!==slot.hi)));
+  return mixed?h.filter(x=>x.sid.endsWith("-"+slot.dk)):h;
+}
 function suggest(slot,date,excludeId){
-  const ex=EX[slot.ex],p=presc(slot,date),hist=entries(slot.ex,excludeId),last=hist[hist.length-1];
+  const ex=EX[slot.ex],p=presc(slot,date),hist=slotEntries(slot,excludeId),last=hist[hist.length-1];
   if(!last){
     if(ex.k==="jump")return{t:"Primera vez: cajón de 30–40 cm las semanas 1–2.",cm:35};
     if(ex.k==="power")return{t:"Primera vez: carga ligera y moderada (30–70% del 1RM). Prima la velocidad."};
@@ -627,7 +634,7 @@ function suggest(slot,date,excludeId){
   return{t:"Mismo peso ("+fk(kg)+" kg): busca +1 rep en las series por debajo de "+slot.hi+"."+stall,kg,warn:!!stall};
 }
 function lastLine(slot,excludeId){
-  const h=entries(slot.ex,excludeId),l=h[h.length-1];if(!l)return"";
+  const h=slotEntries(slot,excludeId),l=h[h.length-1];if(!l)return"";
   const ex=EX[slot.ex],u=ex.k==="jump"?" cm":ex.k==="time"?"":" kg";
   const kgs=ex.k==="time"||ex.k==="core"?"":(ex.k==="ladder"?LADDER[l.sets[0].lvl||0]+(l.sets[0].kg?" "+fk(l.sets[0].kg)+" kg":""):fk(l.sets[0].kg)+u)+" · ";
   const reps=l.sets.map(x=>x.reps??"–").join("/")+(ex.k==="time"?" s":"");
