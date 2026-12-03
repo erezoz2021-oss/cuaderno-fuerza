@@ -411,13 +411,15 @@ const ls={get(k,d){try{const v=localStorage.getItem("cf."+k);return v?JSON.parse
 /* ---------- estado ---------- */
 const st={tab:"hoy",day:null,sessions:ls.get("sessions",{}),settings:ls.get("settings",{}),active:ls.get("active",null),timer:null};
 const today=()=>ymd(new Date());
-const weekNo=dateStr=>{const s=st.settings.startDate;if(!s)return 1;return Math.max(1,Math.floor((monday(parse(dateStr))-monday(parse(s)))/6048e5)+1)};
+const weekNo=dateStr=>{const s=st.settings.startDate;if(!s)return 1;return Math.max(1,Math.round((monday(parse(dateStr))-monday(parse(s)))/6048e5)+1)};
 const isDeload=()=>!!st.settings.deload;
 function myPlan(){const p=st.settings.plan||(st.settings.plan={});p.names=p.names||{};p.custom=p.custom||{};p.slots=p.slots||{};return p}
 function applyPlan(){const p=myPlan();
   Object.entries(p.custom).forEach(([id,c])=>{EX[id]={...c,custom:1}});
   Object.keys(EX0).forEach(id=>{EX[id].n=p.names[id]||EX0[id]});
-  Object.entries(DAYS).forEach(([dk,d])=>d.slots&&d.slots.forEach((s,i)=>{const o=p.slots[dk+"."+i];s.ex=o&&EX[o]&&okKind(s.b,EX[o].k)?o:s.ex0}))}
+  Object.entries(DAYS).forEach(([dk,d])=>d.slots&&d.slots.forEach((s,i)=>{const o=p.slots[dk+"."+i];s.ex=o&&EX[o]&&okKind(s.b,EX[o].k)?o:s.ex0}));ensureEx()}
+/* si una sesión usa un ejercicio que este dispositivo no conoce, se crea uno provisional para que nada falle */
+function ensureEx(){Object.values(st.sessions).forEach(s=>s&&s.ex&&Object.values(s.ex).forEach(e=>{if(e&&e.exId&&!EX[e.exId])EX[e.exId]={n:"Ejercicio sin datos ("+e.exId+")",k:"w",inc:2.5,m:[],custom:1}}))}
 applyPlan();
 const MEDIA0={"balon":{"f":["f-Medicine_Ball_Chest_Pass-0.jpg","f-Medicine_Ball_Chest_Pass-1.jpg"],"fn":"Medicine_Ball_Chest_Pass"},"incSmith":{"d":["d-41-Incline-bench-press-1.png","d-41-Incline-bench-press-2.png"],"f":["f-Smith_Machine_Incline_Bench_Press-0.jpg","f-Smith_Machine_Incline_Bench_Press-1.jpg"],"fn":"Smith_Machine_Incline_Bench_Press"},"dominada":{"d":["d-152-6c1a7459-266d-491a-bd50-7cbaea2bc771.png","d-152-b2c5a9f9-8beb-41f7-841c-9664d22a427e.png"],"f":["f-Weighted_Pull_Ups-0.jpg","f-Weighted_Pull_Ups-1.jpg"],"fn":"Weighted_Pull_Ups"},"jalonPesado":{"f":["f-Close-Grip_Front_Lat_Pulldown-0.jpg","f-Close-Grip_Front_Lat_Pulldown-1.jpg"],"fn":"Close-Grip_Front_Lat_Pulldown"},"remoPecho":{"f":["f-Lying_T-Bar_Row-0.jpg","f-Lying_T-Bar_Row-1.jpg"],"fn":"Lying_T-Bar_Row"},"aperturas":{"d":["d-98-Butterfly-machine-1.png","d-98-Butterfly-machine-2.png"],"f":["f-Butterfly-0.jpg","f-Butterfly-1.jpg"],"fn":"Butterfly"},"laterales":{"d":["d-148-lateral-dumbbell-raises-large-1.png","d-148-lateral-dumbbell-raises-large-2.png"],"f":["f-Cable_Seated_Lateral_Raise-0.jpg","f-Cable_Seated_Lateral_Raise-1.jpg"],"fn":"Cable_Seated_Lateral_Raise"},"curl":{"d":["d-81-Biceps-curl-1.png","d-81-Biceps-curl-2.png"],"f":["f-Dumbbell_Bicep_Curl-0.jpg","f-Dumbbell_Bicep_Curl-1.jpg"],"fn":"Dumbbell_Bicep_Curl"},"triPolea":{"f":["f-Triceps_Pushdown-0.jpg","f-Triceps_Pushdown-1.jpg"],"fn":"Triceps_Pushdown"},"deadbug":{"f":["f-Dead_Bug-0.jpg","f-Dead_Bug-1.jpg"],"fn":"Dead_Bug"},"salto":{"f":["f-Front_Box_Jump-0.jpg","f-Front_Box_Jump-1.jpg"],"fn":"Front_Box_Jump"},"bulgara":{"f":["f-Split_Squat_with_Dumbbells-0.jpg","f-Split_Squat_with_Dumbbells-1.jpg"],"fn":"Split_Squat_with_Dumbbells"},"stepup":{"f":["f-Dumbbell_Step_Ups-0.jpg","f-Dumbbell_Step_Ups-1.jpg"],"fn":"Dumbbell_Step_Ups"},"extension":{"f":["f-Leg_Extensions-0.jpg","f-Leg_Extensions-1.jpg"],"fn":"Leg_Extensions"},"femSentado":{"d":["d-117-seated-leg-curl-large-1.png","d-117-seated-leg-curl-large-2.png"],"f":["f-Seated_Leg_Curl-0.jpg","f-Seated_Leg_Curl-1.jpg"],"fn":"Seated_Leg_Curl"},"hip":{"f":["f-Single_Leg_Glute_Bridge-0.jpg","f-Single_Leg_Glute_Bridge-1.jpg"],"fn":"Single_Leg_Glute_Bridge"},"gemelo":{"f":["f-Standing_Calf_Raises-0.jpg","f-Standing_Calf_Raises-1.jpg"],"fn":"Standing_Calf_Raises"},"planchaLat":{"f":["f-Side_Bridge-0.jpg","f-Side_Bridge-1.jpg"],"fn":"Side_Bridge"},"pressExpl":{"f":["f-Leverage_Chest_Press-0.jpg","f-Leverage_Chest_Press-1.jpg"],"fn":"Leverage_Chest_Press"},"militar":{"d":["d-119-seated-barbell-shoulder-press-large-1.png","d-119-seated-barbell-shoulder-press-large-2.png"],"f":["f-Smith_Machine_Overhead_Shoulder_Press-0.jpg","f-Smith_Machine_Overhead_Shoulder_Press-1.jpg"],"fn":"Smith_Machine_Overhead_Shoulder_Press"},"remoPesado":{"f":["f-Lying_T-Bar_Row-0.jpg","f-Lying_T-Bar_Row-1.jpg"],"fn":"Lying_T-Bar_Row"},"jalon":{"f":["f-Wide-Grip_Lat_Pulldown-0.jpg","f-Wide-Grip_Lat_Pulldown-1.jpg"],"fn":"Wide-Grip_Lat_Pulldown"},"pressPlano":{"d":["d-97-Dumbbell-bench-press-1.png","d-97-Dumbbell-bench-press-2.png"],"f":["f-Dumbbell_Bench_Press-0.jpg","f-Dumbbell_Bench_Press-1.jpg"],"fn":"Dumbbell_Bench_Press"},"facepull":{"f":["f-Face_Pull-0.jpg","f-Face_Pull-1.jpg"],"fn":"Face_Pull"},"curlInc":{"f":["f-Incline_Dumbbell_Curl-0.jpg","f-Incline_Dumbbell_Curl-1.jpg"],"fn":"Incline_Dumbbell_Curl"},"triCabeza":{"f":["f-Cable_Rope_Overhead_Triceps_Extension-0.jpg","f-Cable_Rope_Overhead_Triceps_Extension-1.jpg"],"fn":"Cable_Rope_Overhead_Triceps_Extension"},"birddog":{"w":["w-1572-3d14e761-a73d-49da-8804-f3016a7573ff.jpg"],"wa":"Settebello","wl":"CC BY-SA 4.0"},"zancadas":{"d":["d-113-Walking-lunges-1.png","d-113-Walking-lunges-2.png"],"f":["f-Dumbbell_Lunges-0.jpg","f-Dumbbell_Lunges-1.jpg"],"fn":"Dumbbell_Lunges"},"femTumbado":{"d":["d-154-lying-leg-curl-machine-large-1.png","d-154-lying-leg-curl-machine-large-2.png"],"f":["f-Lying_Leg_Curls-0.jpg","f-Lying_Leg_Curls-1.jpg"],"fn":"Lying_Leg_Curls"},"femUni":{"d":["d-117-seated-leg-curl-large-1.png","d-117-seated-leg-curl-large-2.png"],"f":["f-Seated_Leg_Curl-0.jpg","f-Seated_Leg_Curl-1.jpg"],"fn":"Seated_Leg_Curl"},"pallof":{"f":["f-Pallof_Press-0.jpg","f-Pallof_Press-1.jpg"],"fn":"Pallof_Press"},"pressIncMan":{"d":["d-16-Incline-press-1.png","d-16-Incline-press-2.png"],"f":["f-Incline_Dumbbell_Press-0.jpg","f-Incline_Dumbbell_Press-1.jpg"],"fn":"Incline_Dumbbell_Press"},"pressMaq":{"f":["f-Leverage_Chest_Press-0.jpg","f-Leverage_Chest_Press-1.jpg"],"fn":"Leverage_Chest_Press"},"cruce":{"d":["d-122-Incline-cable-flyes-1.png","d-122-Incline-cable-flyes-2.png"],"f":["f-Cable_Crossover-0.jpg","f-Cable_Crossover-1.jpg"],"fn":"Cable_Crossover"},"remoMaq":{"f":["f-Leverage_High_Row-0.jpg","f-Leverage_High_Row-1.jpg"],"fn":"Leverage_High_Row"},"remoUni":{"f":["f-Seated_Cable_Rows-0.jpg","f-Seated_Cable_Rows-1.jpg"],"fn":"Seated_Cable_Rows"},"pullover":{"f":["f-Straight-Arm_Pulldown-0.jpg","f-Straight-Arm_Pulldown-1.jpg"],"fn":"Straight-Arm_Pulldown"},"latMan":{"d":["d-148-lateral-dumbbell-raises-large-1.png","d-148-lateral-dumbbell-raises-large-2.png"],"f":["f-Side_Lateral_Raise-0.jpg","f-Side_Lateral_Raise-1.jpg"],"fn":"Side_Lateral_Raise"},"pressHMaq":{"d":["d-53-Shoulder-press-machine-1.png","d-53-Shoulder-press-machine-2.png"],"f":["f-Machine_Shoulder_Military_Press-0.jpg","f-Machine_Shoulder_Military_Press-1.jpg"],"fn":"Machine_Shoulder_Military_Press"},"pajaros":{"f":["f-Reverse_Machine_Flyes-0.jpg","f-Reverse_Machine_Flyes-1.jpg"],"fn":"Reverse_Machine_Flyes"},"curlPolea":{"d":["d-129-Standing-biceps-curl-1.png","d-129-Standing-biceps-curl-2.png"],"f":["f-Standing_Biceps_Cable_Curl-0.jpg","f-Standing_Biceps_Cable_Curl-1.jpg"],"fn":"Standing_Biceps_Cable_Curl"},"martillo":{"d":["d-86-Bicep-hammer-curl-1.png","d-86-Bicep-hammer-curl-2.png"],"f":["f-Hammer_Curls-0.jpg","f-Hammer_Curls-1.jpg"],"fn":"Hammer_Curls"},"fondosMaq":{"f":["f-Dip_Machine-0.jpg","f-Dip_Machine-1.jpg"],"fn":"Dip_Machine"},"frances":{"f":["f-Lying_Dumbbell_Tricep_Extension-0.jpg","f-Lying_Dumbbell_Tricep_Extension-1.jpg"],"fn":"Lying_Dumbbell_Tricep_Extension"},"extUni":{"f":["f-Single-Leg_Leg_Extension-0.jpg","f-Single-Leg_Leg_Extension-1.jpg"],"fn":"Single-Leg_Leg_Extension"},"abduccion":{"f":["f-Thigh_Abductor-0.jpg","f-Thigh_Abductor-1.jpg"],"fn":"Thigh_Abductor"},"patada":{"f":["f-One-Legged_Cable_Kickback-0.jpg","f-One-Legged_Cable_Kickback-1.jpg"],"fn":"One-Legged_Cable_Kickback"},"gemeloSent":{"f":["f-Seated_Calf_Raise-0.jpg","f-Seated_Calf_Raise-1.jpg"],"fn":"Seated_Calf_Raise"},"plancha":{"f":["f-Plank-0.jpg","f-Plank-1.jpg"],"fn":"Plank"},"curlUp":{"d":["d-91-Crunches-1.png","d-91-Crunches-2.png"]},"saltoH":{"f":["f-Standing_Long_Jump-0.jpg","f-Standing_Long_Jump-1.jpg"],"fn":"Standing_Long_Jump"}};
 const FE_RAW="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/";
@@ -489,11 +491,11 @@ async function syncPhotos(g,h){if(!window.caches)return false;
   const base="https://api.github.com/repos/"+encodeURIComponent(g.owner)+"/"+encodeURIComponent(g.repo)+"/contents/fotos/",cache=await caches.open("fuerza-fotos");let pend=ls.get("fotosPend",[]),got=false;
   for(const f of pend.slice()){const r=await cache.match(ownURL(f));if(!r){pend=pend.filter(x=>x!==f);continue}
     const b=new Uint8Array(await r.arrayBuffer());let bin="";for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode(...b.subarray(i,i+8192));
-    const q=await fetch(base+encodeURIComponent(f),{method:"PUT",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify({message:"Foto "+f,content:btoa(bin)})});
+    const q=await tfetch(base+encodeURIComponent(f),{method:"PUT",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify({message:"Foto "+f,content:btoa(bin)})});
     if(q.ok||q.status===422)pend=pend.filter(x=>x!==f)}
   ls.set("fotosPend",pend);
   for(const o of Object.values((st.settings.plan||{}).media||{})){if(!o||o.t!=="own"||await cache.match(ownURL(o.f)))continue;
-    const r=await fetch(base+encodeURIComponent(o.f),{headers:{...h,Accept:"application/vnd.github.raw+json"},cache:"no-store"});
+    const r=await tfetch(base+encodeURIComponent(o.f),{headers:{...h,Accept:"application/vnd.github.raw+json"},cache:"no-store"});
     if(r.ok){await cache.put(ownURL(o.f),new Response(await r.blob(),{headers:{"Content-Type":"image/jpeg"}}));got=true}}
   return got}
 function savePlan(){myPlan().updatedAt=Date.now();saveSettings();applyPlan();clearTimeout(syncT);syncT=setTimeout(()=>ghSync(),4000)}
@@ -517,7 +519,10 @@ function alertBox(t){const a=$("#app");const d=document.createElement("div");d.c
 function backupData(){return{app:"cuaderno-fuerza",version:1,exportedAt:new Date().toISOString(),settings:{startDate:st.settings.startDate||null,deload:!!st.settings.deload,plan:st.settings.plan||null},sessions:Object.values(st.sessions).sort((a,b)=>a.id<b.id?-1:1)}}
 function mergeIn(d){let n=0;(d.sessions||[]).forEach(s=>{if(!s||!s.id)return;const l=st.sessions[s.id];if(!l||(s.updatedAt||0)>(l.updatedAt||0)){st.sessions[s.id]=s;n++}});
   if(d.settings&&!st.settings.startDate&&d.settings.startDate)st.settings.startDate=d.settings.startDate;
-  const rp=d.settings&&d.settings.plan;if(rp&&(rp.updatedAt||0)>((st.settings.plan&&st.settings.plan.updatedAt)||0)){st.settings.plan=rp;applyPlan();n++}
+  const rp=d.settings&&d.settings.plan,lp=st.settings.plan;
+  if(rp&&(rp.updatedAt||0)>((lp&&lp.updatedAt)||0)){if(lp&&lp.custom)rp.custom={...lp.custom,...(rp.custom||{})};st.settings.plan=rp;n++}
+  else if(rp&&lp&&rp.custom){lp.custom={...rp.custom,...(lp.custom||{})}}
+  applyPlan();
   return n}
 
 /* ---------- sincronización automática con un repositorio privado de GitHub ---------- */
@@ -525,6 +530,7 @@ st.gh=ls.get("gh",null);st.sync=ls.get("syncState",{});
 const b64enc=s=>{const b=new TextEncoder().encode(s);let bin="";for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(bin)};
 const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
 let syncing=false,syncAgain=false;
+const tfetch=(u,o={},ms=25000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
 async function ghSync(manual){
   const g=st.gh;if(!g||!g.token||!g.owner||!g.repo)return;
   if(syncing){syncAgain=true;return}
@@ -535,19 +541,19 @@ async function ghSync(manual){
   try{
     for(let attempt=0;attempt<2;attempt++){
       let sha=null,remote=null;
-      const m=await fetch(url,{headers:h,cache:"no-store"});
+      const m=await tfetch(url,{headers:h,cache:"no-store"});
       if(m.status===401||m.status===403)throw new Error("La clave no es válida o no tiene permiso de escritura en ese repositorio.");
       if(m.status===404){/* aún no existe el archivo (o el repositorio no existe) */}
       else if(!m.ok)throw new Error("GitHub respondió "+m.status+".");
       else{const meta=await m.json();sha=meta.sha;let txt;
         if(meta.encoding==="base64"&&meta.content)txt=b64dec(meta.content);
-        else{const r2=await fetch(url,{headers:{...h,Accept:"application/vnd.github.raw+json"},cache:"no-store"});if(!r2.ok)throw new Error("No se pudo leer el archivo ("+r2.status+").");txt=await r2.text()}
+        else{const r2=await tfetch(url,{headers:{...h,Accept:"application/vnd.github.raw+json"},cache:"no-store"});if(!r2.ok)throw new Error("No se pudo leer el archivo ("+r2.status+").");txt=await r2.text()}
         try{remote=JSON.parse(txt)}catch(e){remote=null}}
       const got=remote?mergeIn(remote):0;if(got){persist();saveSettings()}
       const mine=JSON.stringify([backupData().sessions,st.settings.plan||null]),theirs=remote?JSON.stringify([(remote.sessions||[]).slice().sort((a,b)=>a.id<b.id?-1:1),(remote.settings&&remote.settings.plan)||null]):null;
       if(mine!==theirs){
         const body={message:"Sesiones "+today(),content:b64enc(JSON.stringify(backupData()))};if(sha)body.sha=sha;
-        const p=await fetch(url,{method:"PUT",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify(body)});
+        const p=await tfetch(url,{method:"PUT",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify(body)});
         if(p.status===409||p.status===422){if(attempt===0)continue;throw new Error("Conflicto al guardar; vuelve a intentarlo.")}
         if(p.status===404)throw new Error("No encuentro el repositorio "+g.owner+"/"+g.repo+". Revisa el nombre y que la clave tenga acceso a él.");
         if(!p.ok)throw new Error("GitHub no aceptó el guardado ("+p.status+").");
@@ -558,7 +564,7 @@ async function ghSync(manual){
       if(got&&!act())render();
       break;
     }
-  }catch(e){st.sync={...st.sync,state:"err",msg:(e&&e.message)||"Error de red."};if(manual)alertBox("Sincronización: "+st.sync.msg)}
+  }catch(e){st.sync={...st.sync,state:"err",msg:e&&e.name==="AbortError"?"La conexión es muy lenta; se reintentará.":(e&&e.message)||"Error de red."};if(manual)alertBox("Sincronización: "+st.sync.msg)}
   ls.set("syncState",st.sync);syncing=false;syncUI();
   if(st.tab==="guia")render();
   if(syncAgain){syncAgain=false;ghSync()}
@@ -585,6 +591,13 @@ function entries(exId,excludeId){
     Object.values(s.ex).forEach(e=>{if(e.exId===exId){const sets=(e.sets||[]).filter(x=>x.done);if(sets.length)out.push({date:s.date,sid:s.id,e,sets})}})});
   return out;
 }
+const mixedEx=id=>Object.values(DAYS).some(d=>d.slots&&d.slots.some(a=>a.ex===id&&Object.values(DAYS).some(d2=>d2.slots&&d2.slots.some(b=>b.ex===id&&(a.lo!==b.lo||a.hi!==b.hi)))));
+const stallOf=h=>h.length>=4&&Math.max(...h.slice(-3).map(score))<=score(h[h.length-4]);
+function isStalled(id,h){h=h||entries(id);if(!mixedEx(id))return stallOf(h);
+  const by={};h.forEach(x=>{const k=x.sid.slice(11);(by[k]=by[k]||[]).push(x)});return Object.values(by).some(stallOf)}
+/* para comparar la fuerza de un ejercicio que está en dos días con distinto rango, se usa solo el día en que es de fuerza */
+function mainDay(id){let r=null;Object.entries(DAYS).forEach(([dk,d])=>d.slots&&d.slots.forEach(s=>{if(s.ex===id&&(!r||s.b==="F"&&r.b!=="F"))r={dk,b:s.b}}));return r&&r.dk}
+function trackEntries(id){const h=entries(id);if(!mixedEx(id))return h;const dk=mainDay(id);return h.filter(x=>x.sid.endsWith("-"+dk))}
 const score=en=>{const k=Math.max(...en.sets.map(x=>(x.kg||0)+(x.lvl||0)*100));return k*1000+en.sets.reduce((a,x)=>a+(x.reps||0),0)};
 const e1rm=en=>Math.max(...en.sets.map(x=>(x.kg||0)*(1+(x.reps||0)/30)));
 function presc(slot,date){
@@ -620,6 +633,7 @@ function suggest(slot,date,excludeId){
   if(ex.k==="jump")return{t:"Último: "+fk(kg)+" cm. Sube 5 cm solo si todos los aterrizajes fueron silenciosos y estables.",cm:kg};
   if(ex.k==="power")return{t:"Último: "+fk(kg)+" "+(ex.u||"kg")+". Mantén la carga y busca más velocidad, no más peso.",kg};
   if(ex.k==="core"||ex.k==="time")return{t:top?"Completaste todo: añade "+(ex.k==="time"?"5 s":"1 rep")+".":"Repite y busca completar el objetivo."};
+  if(kg==null&&(ex.k==="w"))return{t:"La última vez no apuntaste el peso: elige uno con RIR "+(p.rirL||"2")+" y apúntalo."};
   if(p.dl)return{t:"Descarga: mismo peso ("+fk(kg)+" kg), la mitad de series y RIR 4.",kg,lvl:lv};
   if(ex.k==="ladder"){
     if(top&&lv<3)return{t:"Tope alcanzado: sube de escalón → "+LADDER[lv+1]+". Vuelve a 12 reps.",lvl:lv+1,kg:lv+1===3?4:null};
@@ -647,7 +661,7 @@ function newSession(dayKey){
   const date=today(),id=date+"-"+dayKey;
   if(st.sessions[id]&&!st.sessions[id].deleted){const o=st.sessions[id];o.status="open";st.active=id;saveSession(o);return}
   if(!st.settings.startDate){st.settings.startDate=ymd(monday(new Date()));saveSettings()}
-  const d=DAYS[dayKey],doc={id,date,day:dayKey,status:"open",startedAt:Date.now(),week:weekNo(date),deload:isDeload(),warm:[],cardio:[],ex:{},close:{}};
+  const d=DAYS[dayKey],doc={id,date,day:dayKey,status:"open",startedAt:Date.now(),week:weekNo(date),deload:isDeload(),warm:[],cardio:[],ex:{},close:{}};if(dayKey==="RUN")doc.run={min:30};
   if(d.slots)d.slots.forEach((slot,i)=>{
     const p=presc(slot,date),g=suggest(slot,date,id);
     doc.ex[i]={exId:slot.ex,b:slot.b,lumbar:null,sets:Array.from({length:p.sets},()=>({kg:g.kg??null,reps:null,rir:null,lvl:g.lvl??null,done:false}))};
@@ -698,7 +712,7 @@ function deloadBanner(){
   if(isDeload())return'<div class="banner"><b>Semana de descarga activa.</b> Mismo peso, la mitad de series, RIR 4. Desactívala en Guía cuando termine.</div>';
   const done=all().filter(s=>s.status==="done"&&DAYS[s.day]?.slots).sort((a,b)=>a.date<b.date?1:-1).slice(0,4);
   const ids=new Set();Object.values(DAYS).forEach(d=>d.slots&&d.slots.forEach(s=>ids.add(s.ex)));
-  let stalls=0;ids.forEach(id=>{const h=entries(id);if(h.length>=4&&Math.max(...h.slice(-3).map(score))<=score(h[h.length-4]))stalls++});
+  let stalls=0;ids.forEach(id=>{if(isStalled(id))stalls++});
   const lum=done.filter(s=>s.close&&s.close.lumbar!=null),avgL=lum.length?lum.reduce((a,s)=>a+s.close.lumbar,0)/lum.length:0;
   const en=done.filter(s=>s.close&&s.close.energy!=null),avgE=en.length?en.reduce((a,s)=>a+s.close.energy,0)/en.length:5;
   const why=[];if(stalls>=3)why.push(stalls+" ejercicios estancados");if(lum.length>=3&&avgL>=3)why.push("espalda más cargada (media "+fk(Math.round(avgL*10)/10)+"/10)");if(en.length>=3&&avgE<=2)why.push("energía baja varias sesiones");
@@ -792,7 +806,7 @@ function vHist(){
   h+='<p class="sub">Bíceps y tríceps: objetivo 6 directas, porque reciben mucho trabajo indirecto.</p>';
   const ids=[];Object.values(DAYS).forEach(d=>d.slots&&d.slots.forEach(s=>{const k=EX[s.ex].k;if((k==="w"||k==="pull")&&!ids.includes(s.ex))ids.push(s.ex)}));
   Object.keys(EX).forEach(id=>{if(!ids.includes(id)&&EX[id].k==="w"&&entries(id).length)ids.push(id)});
-  const rows=ids.map(id=>{const h2=entries(id);if(!h2.length)return"";const a=e1rm(h2[0]),b=e1rm(h2[h2.length-1]),d=a?Math.round((b/a-1)*100):0;
+  const rows=ids.map(id=>{const h2=trackEntries(id);if(!h2.length)return"";const a=e1rm(h2[0]),b=e1rm(h2[h2.length-1]),d=a?Math.round((b/a-1)*100):0;
     return '<tr><td>'+esc(EX[id].n)+'</td><td class="num">'+h2.length+'</td><td class="num">'+fk(Math.round(a*10)/10)+'</td><td class="num">'+fk(Math.round(b*10)/10)+'</td><td class="num '+(d>0?"up":d<0?"dn":"")+'">'+(d>0?"+":"")+d+'%</td></tr>'}).join("");
   h+='<h2>Progreso por ejercicio</h2>'+(rows?'<p class="sub">1RM estimado (Epley) de la mejor serie: primera sesión frente a la última. En dominadas, solo el lastre.</p><div class="scroll"><table><thead><tr><th>Ejercicio</th><th class="num">Ses.</th><th class="num">Inicio</th><th class="num">Ahora</th><th class="num">Δ</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Aún no hay registros. Aparecerán al terminar tu primera sesión.</div>');
   const list=all().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.startedAt||0)-(a.startedAt||0)).slice(0,30);
@@ -825,12 +839,12 @@ function metric(id,en){
   return{v:Math.round(e1rm(en)*10)/10,u:"kg"};
 }
 function exStatus(id){
-  const h=entries(id);if(h.length<2)return{h,st:"Pocos datos",cls:"st-eq",d:null,dAll:null};
+  const h=trackEntries(id);if(h.length<2)return{h,st:"Pocos datos",cls:"st-eq",d:null,dAll:null};
   const last=h[h.length-1],ml=metric(id,last),m0=metric(id,h[0]);
   const lim=ymd(addD(parse(last.date),-28));let ref=h[0];for(const e of h){if(e.date<=lim)ref=e}
   const mr=metric(id,ref),d=ml.u===mr.u&&mr.v?Math.round((ml.v/mr.v-1)*1000)/10:null,dAll=ml.u===m0.u&&m0.v?Math.round((ml.v/m0.v-1)*1000)/10:null;
   const lum=h.slice(-3).map(e=>e.e.lumbar).filter(x=>x!=null),avgL=lum.length?lum.reduce((a,b)=>a+b,0)/lum.length:0;
-  const stall=h.length>=4&&Math.max(...h.slice(-3).map(score))<=score(h[h.length-4]);
+  const stall=isStalled(id);
   if(avgL>=3)return{h,st:"Molestias lumbares",cls:"st-lb",d,dAll};
   if(stall)return{h,st:"Estancado",cls:"st-st",d,dAll};
   if(d!=null&&d>1)return{h,st:"Progresa",cls:"st-up",d,dAll};
@@ -867,7 +881,7 @@ function vAnal(){
   if(perWeek<3)ins.push("Constancia: "+fk(Math.round(perWeek*10)/10)+" sesiones por semana en el último mes. La adherencia pesa más que cualquier otra variable.");
   if(ins.length)h+='<ul class="ins">'+ins.map(x=>"<li>"+x+"</li>").join("")+'</ul>';
   const withData=stats.filter(x=>x.h.length>=1);if(!st.anEx||!withData.some(x=>x.id===st.anEx))st.anEx=(withData.find(x=>x.id==="incSmith")||withData[0]||{}).id;
-  h+='<div class="panels"><div class="panel full"><h3>Fuerza estimada por ejercicio</h3><p class="sub">1RM estimado (Epley) de la mejor serie de cada sesión.</p><div class="exsel">'+withData.map(x=>'<button class="chip'+(x.id===st.anEx?" on":"")+'" data-act="anEx" data-v="'+x.id+'">'+esc(short(EX[x.id].n))+'</button>').join("")+'</div><div class="fig" id="figStr"></div></div>';
+  h+='<div class="panels"><div class="panel full"><h3>Fuerza estimada por ejercicio</h3><p class="sub">1RM estimado (Epley) de la mejor serie de cada sesión.'+(st.anEx&&mixedEx(st.anEx)?' Este ejercicio está en dos días: se muestra solo '+esc(DAYS[mainDay(st.anEx)].n)+', donde es de fuerza.':"")+'</p><div class="exsel">'+withData.map(x=>'<button class="chip'+(x.id===st.anEx?" on":"")+'" data-act="anEx" data-v="'+x.id+'">'+esc(short(EX[x.id].n))+'</button>').join("")+'</div><div class="fig" id="figStr"></div></div>';
   const hmRows=MUS.map(([k,min])=>{const cells=weeks.map(w=>{const n=weekVol(w)[k];return'<span class="'+(n===0?"c0":n<min?"c1":n<=20?"c2":"c3")+'">'+n+'</span>'}).join("");return'<span class="rh">'+esc(k[0].toUpperCase()+k.slice(1))+'</span>'+cells}).join("");
   h+='<div class="panel"><h3>Volumen semanal por músculo</h3><p class="sub">Series efectivas. Verde: 10–20 · amarillo: por debajo · azul: por encima.</p><div class="scroll"><div class="hm" style="grid-template-columns:92px repeat(8,minmax(0,1fr))"><span></span>'+weeks.map(w=>'<span class="ch">'+w.getDate()+'/'+(w.getMonth()+1)+'</span>').join("")+hmRows+'</div></div></div>';
   const lumAll=all().filter(s=>s.status==="done"&&s.close&&s.close.lumbar!=null);
@@ -882,7 +896,7 @@ function drawAnal(){
   if(anRO){anRO.disconnect();anRO=null}
   const fs=$("#figStr"),fl=$("#figLum");
   const drawAll=()=>{
-    if(fs&&st.anEx){const h=entries(st.anEx);const pts=h.map(e=>({t:parse(e.date).getTime(),y:metric(st.anEx,e).v}));lineChart(fs,pts,{color:"var(--red)",unit:" "+(h.length?metric(st.anEx,h[h.length-1]).u:"kg")})}
+    if(fs&&st.anEx){const h=trackEntries(st.anEx);const pts=h.map(e=>({t:parse(e.date).getTime(),y:metric(st.anEx,e).v}));lineChart(fs,pts,{color:"var(--red)",unit:" "+(h.length?metric(st.anEx,h[h.length-1]).u:"kg")})}
     if(fl){const pts=all().filter(s=>s.status==="done"&&s.close&&s.close.lumbar!=null).sort((a,b)=>a.date<b.date?-1:1).map(s=>({t:parse(s.date).getTime(),y:s.close.lumbar}));
       lineChart(fl,pts,{color:"var(--ink)",ymin:0,ymax:10,ticks:[0,2,4,6,8,10],unit:"",bands:[[0,2.5,"var(--grn)"],[2.5,4.5,"var(--yel)"],[4.5,10,"var(--red)"]]})}
   };
@@ -1138,6 +1152,16 @@ document.getElementById("ficha").addEventListener("click",e=>{if(e.target.id==="
 document.getElementById("imp").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importBackup(f);e.target.value=""});
 render();
 ghSync();
+/* precarga de las imágenes del plan (ejercicios y calentamientos) para verlas en el gimnasio sin cobertura */
+async function warmImages(){if(!navigator.onLine||!("serviceWorker" in navigator))return;
+  try{await navigator.serviceWorker.ready}catch(e){return}
+  const ids=new Set();Object.values(DAYS).forEach(d=>d.slots&&d.slots.forEach(s=>{ids.add(s.ex);(EX[s.ex].alt||[]).forEach(a=>ids.add(a))}));
+  Object.keys(WU).forEach(k=>wuList(k).forEach(g=>g[1].forEach(it=>ids.add(it.id))));
+  const urls=new Set();ids.forEach(id=>{const m=media(id);if(m&&!m.own)m.imgs.forEach(u=>urls.add(u))});
+  const key=[...urls].join("|").length+":"+urls.size+":"+((st.settings.plan||{}).updatedAt||0);if(ls.get("warmKey","")===key)return;
+  for(const u of urls){try{await fetch(u,/^https?:/.test(u)&&!u.startsWith(location.origin)?{mode:"no-cors"}:{})}catch(e){}}
+  ls.set("warmKey",key)}
+setTimeout(warmImages,3000);
 window.addEventListener("online",()=>ghSync());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&st.sync&&st.sync.at&&Date.now()-st.sync.at>6e5)ghSync()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
