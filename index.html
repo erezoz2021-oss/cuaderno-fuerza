@@ -90,6 +90,7 @@ textarea{min-height:70px}
 @keyframes fswap{0%{opacity:0}50%{opacity:1}}
 .thumb.mini{width:40px;border-radius:6px}.thumb.mini.empty{background:transparent;border-style:dashed;cursor:default}
 .thumb.big{width:120px}
+.thumb.wu{width:56px;border-radius:8px}
 .exh{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}.exh.noimg{grid-template-columns:1fr}
 .noimg{width:120px;aspect-ratio:1;border-radius:10px;border:1px dashed var(--ln);display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:6px}
 .pl-img{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
@@ -123,7 +124,7 @@ details.wu>summary::-webkit-details-marker{display:none}
 details.wu>summary small{color:var(--mut);white-space:nowrap}
 details.wu>summary b::before{content:"▸ ";color:var(--mut)}details.wu[open]>summary b::before{content:"▾ "}
 .wug{font:700 12px Barlow;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:10px 0 2px}
-.wur{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--ln);cursor:pointer}
+.wur{display:grid;grid-template-columns:22px 56px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--ln);cursor:pointer}
 .wn{width:22px;height:22px;border-radius:11px;border:1px solid var(--ln);display:grid;place-items:center;font:600 12px Barlow}
 .wur.on .wn{background:var(--grn);border-color:var(--grn);color:#fff}.wur.on .wt{opacity:.55;text-decoration:line-through}
 .wt{font-weight:600}.wc{font-size:13px;color:var(--mut);margin-top:2px}
@@ -346,15 +347,29 @@ const WU={
 const MOV_DAY={TA:"torso",TB:"torso",PA:"pierna",PB:"pierna",RUN:"run",OPT:"movil"};
 const wuDone=new Set();/* solo en pantalla, no se guarda */
 function approach(dayKey){const sl=DAYS[dayKey].slots||[],p=sl.find(x=>x.b==="P"),f=sl.find(x=>x.b==="F"),out=[];
-  if(p)out.push([EX[p.ex].n+" (aproximación)","2 × 3 suaves","Rápido pero sin buscar el máximo: prepara la potencia."]);
-  if(f)out.push([EX[f.ex].n+" (series de aproximación)","50% × 8 · 70% × 4 · 85% × 2","1 min de descanso entre ellas. No cuentan como series."]);
+  if(p){const a=[EX[p.ex].n+" (aproximación)","2 × 3 suaves","Rápido pero sin buscar el máximo: prepara la potencia."];a.ex=p.ex;out.push(a)}
+  if(f){const a=[EX[f.ex].n+" (series de aproximación)","50% × 8 · 70% × 4 · 85% × 2","1 min de descanso entre ellas. No cuentan como series."];a.ex=f.ex;out.push(a)}
   return out}
+/* imagen de cada paso del calentamiento: Free Exercise DB (dominio público) o wger (CC BY-SA 4.0); x = la del ejercicio del plan */
+const WIMG={"Elíptica o bici progresiva":{"i":["f-Elliptical_Trainer-0.jpg","f-Elliptical_Trainer-1.jpg"]},"Trote muy suave":{"i":["f-Jogging_Treadmill-0.jpg","f-Jogging_Treadmill-1.jpg"]},"Círculos de hombros":{"i":["f-Arm_Circles-0.jpg","f-Arm_Circles-1.jpg"]},"Gato-camello":{"i":["f-Cat_Stretch-0.jpg","f-Cat_Stretch-1.jpg"]},"Rotación torácica en cuadrupedia":{"i":["f-Worlds_Greatest_Stretch-0.jpg","f-Worlds_Greatest_Stretch-1.jpg"]},"Círculos de cadera de pie":{"i":["f-Standing_Hip_Circles-0.jpg","f-Standing_Hip_Circles-1.jpg"]},"Paso de hombros con banda":{"i":["f-Round_The_World_Shoulder_Stretch-0.jpg","f-Round_The_World_Shoulder_Stretch-1.jpg"]},"Separaciones con banda":{"i":["f-Band_Pull_Apart-0.jpg","f-Band_Pull_Apart-1.jpg"]},"Rotación externa con banda":{"i":["f-External_Rotation_with_Band-0.jpg","f-External_Rotation_with_Band-1.jpg"]},"Flexión escapular":{"i":["f-Incline_Push-Up-0.jpg","f-Incline_Push-Up-1.jpg"]},"Balanceo de pierna adelante-atrás":{"i":["f-Front_Leg_Raises-0.jpg","f-Front_Leg_Raises-1.jpg"]},"Balanceo de pierna lateral":{"i":["f-Side_Leg_Raises-0.jpg","f-Side_Leg_Raises-1.jpg"]},"Tobillo contra la pared":{"i":["w-1804-691c69b8-c3db-4177-8435-dd3a97d88542.jpg"],"a":"Davidgj32"},"Flexor de cadera en semiarrodillado":{"i":["f-Kneeling_Hip_Flexor-0.jpg","f-Kneeling_Hip_Flexor-1.jpg"]},"Puente de glúteo":{"i":["f-Butt_Lift_Bridge-0.jpg","f-Butt_Lift_Bridge-1.jpg"]},"Paso lateral con banda":{"i":["f-Monster_Walk-0.jpg","f-Monster_Walk-1.jpg"]},"Zancada atrás sin peso":{"i":["f-Crossover_Reverse_Lunge-0.jpg","f-Crossover_Reverse_Lunge-1.jpg"]},"Skipping (rodillas altas)":{"i":["f-Fast_Skipping-0.jpg","f-Fast_Skipping-1.jpg"]},"Talones al glúteo":{"i":["f-Single_Leg_Butt_Kick-0.jpg","f-Single_Leg_Butt_Kick-1.jpg"]},"Zancada dinámica andando":{"i":["f-Bodyweight_Walking_Lunge-0.jpg","f-Bodyweight_Walking_Lunge-1.jpg"]},"Progresivos":{"i":["f-Wind_Sprints-0.jpg","f-Wind_Sprints-1.jpg"]},"Respiración 90/90":{"i":["f-90_90_Hamstring-0.jpg","f-90_90_Hamstring-1.jpg"]},"Libro abierto (rotación torácica tumbado de lado)":{"i":["f-Side-Lying_Floor_Stretch-0.jpg","f-Side-Lying_Floor_Stretch-1.jpg"]},"Figura 4 tumbado (glúteo)":{"i":["w-1869-c49187bd-9f90-4a7a-b25e-1d50e857a104.jpg"],"a":"Davidgj32"},"Isquios tumbado con banda":{"i":["f-Lying_Hamstring-0.jpg","f-Lying_Hamstring-1.jpg"]},"Gemelo en la pared":{"i":["f-Calf_Stretch_Hands_Against_Wall-0.jpg","f-Calf_Stretch_Hands_Against_Wall-1.jpg"]},"Pectoral en el marco de la puerta":{"i":["f-One_Arm_Against_Wall-0.jpg","f-One_Arm_Against_Wall-1.jpg"]},"Curl-up modificado":{"x":"curlUp"},"Plancha lateral":{"x":"planchaLat"},"Bird dog":{"x":"birddog"}};
+const WUI={};
+function wuMedia(it){if(it.ex)return media(it.ex);const w=WIMG[it[0]];if(!w)return null;if(w.x)return media(w.x);
+  return{imgs:w.i.map(f=>"img/ex/"+f),kind:"Foto",credit:w.a?"Foto: "+w.a+" (CC BY-SA 4.0), vía wger.de":"Foto: Free Exercise DB (dominio público)"}}
+function wuThumb(id,it){const m=wuMedia(it);if(!m)return'<span class="thumb wu mini empty"></span>';
+  const im=u=>'<img src="'+esc(u)+'" alt="" loading="lazy"'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>';
+  return'<button class="thumb wu'+(m.kind==="Dibujo"?" draw":"")+'" data-act="wfi" data-v="'+esc(id)+'" aria-label="Ver cómo se hace">'+im(m.imgs[0])+(m.imgs[1]?im(m.imgs[1]):"")+'</button>'}
+function openWFicha(id){const it=WUI[id];if(!it)return;if(it.ex&&EX[it.ex])return openFicha(it.ex);const m=wuMedia(it),d=$("#ficha");
+  let h='<div class="fi"><button class="x" data-act="fclose" aria-label="Cerrar">×</button><h3>'+esc(it[0])+'</h3><p class="sub">'+esc(it[1])+'</p>';
+  if(m)h+='<div class="frames'+(m.imgs.length<2?" one":"")+(m.kind==="Dibujo"?" draw":"")+'">'+m.imgs.slice(0,2).map((u,i)=>'<figure><img src="'+esc(u)+'" alt=""'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>'+(m.imgs.length>1?'<figcaption>'+(i?"Posición final":"Posición inicial")+'</figcaption>':"")+'</figure>').join("")+'</div>';
+  h+='<div class="lbl">Cómo se hace</div><p class="cue">'+esc(it[2])+'</p>';
+  if(m)h+='<p class="src">'+esc(m.credit)+'</p>';
+  d.innerHTML=h+'</div>';d.showModal();ownFallback(d)}
 function routine(key,dayKey,open){
   const R=WU[key],groups=R.g.slice();if(dayKey&&(key==="torso"||key==="pierna"))groups.push(["Específico",approach(dayKey)]);
   let n=0;const tot=groups.reduce((a,g)=>a+g[1].length,0);
   let h='<details class="wu"'+(open?" open":"")+'><summary><b>'+esc(R.n)+'</b><small>≈ '+R.min+' min · '+tot+' ejercicios</small></summary>';
-  groups.forEach(([gn,items])=>{h+='<div class="wug">'+esc(gn)+'</div>';items.forEach(it=>{n++;const id=key+"-"+n;
-    h+='<div class="wur'+(wuDone.has(id)?" on":"")+'" data-act="wu" data-v="'+id+'"><span class="wn">'+n+'</span><div><div class="wt">'+esc(it[0])+'</div><div class="wq">'+esc(it[1])+'</div><div class="wc">'+esc(it[2])+'</div></div>'+(it[3]?'<button class="wtb" data-act="wut" data-v="'+it[3]+'" data-l="'+esc(it[0])+'">▶ '+(it[3]>=60?it[3]/60+" min":it[3]+" s")+'</button>':"<span></span>")+'</div>'})});
+  groups.forEach(([gn,items])=>{h+='<div class="wug">'+esc(gn)+'</div>';items.forEach(it=>{n++;const id=key+"-"+n;WUI[id]=it;
+    h+='<div class="wur'+(wuDone.has(id)?" on":"")+'" data-act="wu" data-v="'+id+'"><span class="wn">'+n+'</span>'+wuThumb(id,it)+'<div><div class="wt">'+esc(it[0])+'</div><div class="wq">'+esc(it[1])+'</div><div class="wc">'+esc(it[2])+'</div></div>'+(it[3]?'<button class="wtb" data-act="wut" data-v="'+it[3]+'" data-l="'+esc(it[0])+'">▶ '+(it[3]>=60?it[3]/60+" min":it[3]+" s")+'</button>':"<span></span>")+'</div>'})});
   return h+'</details>'}
 const CARDIO=["Elíptica 15 min en Z2","Escaleras 15 min en Z2"];
 const MUS=[["pecho",10],["espalda",10],["hombro",10],["cuádriceps",10],["glúteo",10],["femoral",10],["gemelo",10],["bíceps",6],["tríceps",6]];
@@ -857,7 +872,7 @@ function vGuia(){
   '<div class="rule"><b>Volumen</b><p>10–20 series por músculo y semana. Las primeras 8 semanas el número de series no cambia: solo progresa la carga.</p></div>'+
   '<div class="rule"><b>Semana de descarga</b><p>Cuando lo pidan las señales (varios ejercicios estancados, cansancio, espalda cargada): mismo peso, la mitad de series, RIR 4.</p><label class="chk"><input type="checkbox" data-act="deload"'+(isDeload()?" checked":"")+'><span>Estoy en semana de descarga</span></label></div>'+
   '<div class="rule"><b>Inicio del plan</b><p>Las semanas 1–2 son de calibración (RIR 3–4). Se fija sola el día de tu primera sesión.</p><input type="date" data-f="startDate" value="'+esc(sd)+'"></div>'+
-  '<div class="rule"><b>Imágenes</b><p>Toca la imagen de cualquier ejercicio para verlo en grande con los pasos. Dibujos de Everkinetic (CC BY-SA 3.0) y fotos de wger.de; fotos de Free Exercise DB (dominio público). Puedes cambiarlas, buscar otras o poner una foto tuya en Plan → Cambiar.</p></div>'+
+  '<div class="rule"><b>Imágenes</b><p>Toca la imagen de cualquier ejercicio, también los del calentamiento y la movilidad, para verlo en grande con los pasos. Dibujos de Everkinetic (CC BY-SA 3.0) y fotos de wger.de (CC BY-SA, con su autor); fotos de Free Exercise DB (dominio público). Puedes cambiarlas, buscar otras o poner una foto tuya en Plan → Cambiar.</p></div>'+
   '<div class="rule"><b>Calentamiento y movilidad</b><p>Calentamiento general, movilidad articular, activación y series de aproximación. No se registra: toca cada ejercicio para marcarlo mientras lo haces, y usa ▶ en los que van por tiempo. Es criterio práctico adaptado a tu zona lumbar (sin flexión cargada ni estiramientos agresivos de espalda).</p>'+routine("torso","TA",false)+routine("pierna","PA",false)+routine("run",null,false)+routine("movil",null,false)+'</div>';
 }
 
@@ -928,6 +943,7 @@ document.addEventListener("click",ev=>{
   else if(a==="anEx"){st.anEx=v;render()}
   else if(a==="pedit"){st.pedit=st.pedit===v?null:v;render()}
   else if(a==="ficha"){openFicha(v)}
+  else if(a==="wfi"){openWFicha(v)}
   else if(a==="fclose"){$("#ficha").close()}
   else if(a==="pimg"){const x=b.dataset.x,p=myPlan(),M=MEDIA0[x]||{},def=M.d?"d":(M.f||M.w)?"f":"none";if(v==="lib"||v==="own")return;p.media=p.media||{};if(v===def)delete p.media[x];else p.media[x]={t:v};savePlan();render()}
   else if(a==="pfoto"){st.fotoFor=v;$("#foto").click()}
