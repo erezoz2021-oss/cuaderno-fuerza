@@ -88,7 +88,7 @@ textarea{min-height:70px}
 .thumb.draw img{object-fit:contain;padding:2px}
 .thumb img+img{animation:fswap 2.4s steps(1) infinite}
 @keyframes fswap{0%{opacity:0}50%{opacity:1}}
-.thumb.mini{width:40px;border-radius:6px}.thumb.mini.empty{background:transparent;border-style:dashed;cursor:default}
+.thumb.mini{width:40px;border-radius:6px}.thumb.mini.empty{background:transparent;border-style:dashed;cursor:pointer}.thumb.wu.empty{width:56px}
 .thumb.big{width:120px}
 .thumb.wu{width:56px;border-radius:8px}
 .exh{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}.exh.noimg{grid-template-columns:1fr}
@@ -103,6 +103,7 @@ dialog.ficha{border:0;border-radius:14px;padding:0;width:min(560px,94vw);max-hei
 dialog.ficha::backdrop{background:rgba(0,0,0,.6)}
 .fi{padding:16px}.fi .x{float:right;background:none;border:0;font-size:28px;line-height:1;color:var(--ink);cursor:pointer}
 .yv{position:relative;margin-top:10px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;cursor:pointer}.yv.off{display:none}
+.yv.msg{aspect-ratio:auto;background:var(--card,#fff);border:1px solid var(--ln);cursor:default}.ym{padding:12px}.ym p{margin:0 0 6px}
 .yv img{width:100%;height:100%;object-fit:cover;display:block}.yv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .yp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:46px;border-radius:12px;background:rgba(220,0,0,.9);color:#fff;display:grid;place-items:center;font-size:22px}
 .frames{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.frames.one{grid-template-columns:1fr}
@@ -366,7 +367,7 @@ function wuEdit(key){const p=myPlan();p.wu=p.wu||{};if(!p.wu[key])p.wu[key]=wuDe
 function wBase(id){const w=WIMG[WDEF[id]];if(!w)return null;if(w.x)return media(w.x);
   return{imgs:w.i.map(f=>"img/ex/"+f),kind:"Foto",credit:w.a?"Foto: "+w.a+" (CC BY-SA 4.0), vía wger.de":"Foto: Free Exercise DB (dominio público)"}}
 const WUI={};
-function wuThumb(id,it,cls){const m=media(it.ex||it.id);if(!m)return'<span class="thumb '+(cls||"wu")+' mini empty"></span>';
+function wuThumb(id,it,cls){const m=media(it.ex||it.id);if(!m)return'<button class="thumb '+(cls||"wu")+' mini empty" data-act="wfi" data-v="'+esc(id)+'" aria-label="Ver cómo se hace"></button>';
   const im=u=>'<img src="'+esc(u)+'" alt="" loading="lazy"'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>';
   return'<button class="thumb '+(cls||"wu")+(m.kind==="Dibujo"?" draw":"")+'" data-act="wfi" data-v="'+esc(id)+'" aria-label="Ver cómo se hace">'+im(m.imgs[0])+(m.imgs[1]?im(m.imgs[1]):"")+'</button>'}
 function openWFicha(id){const it=WUI[id];if(!it)return;if(it.ex&&EX[it.ex])return openFicha(it.ex);const m=media(it.id),d=$("#ficha"),vid=(myPlan().video||{})[it.id];
@@ -430,7 +431,7 @@ function media(id){const o=(myPlan().media||{})[id],m=MEDIA0[id]||{},yt=ytId((my
     if(o.t==="wg")return{imgs:o.imgs,kind:"Dibujo",credit:"Dibujo: "+(o.a||"Everkinetic")+" (CC BY-SA), vía wger.de",lib:1};
     if(o.t==="own")return{imgs:[ownURL(o.f)],own:o.f,kind:"Tu foto",credit:"Foto tuya"}}
   return D()||F()}
-function thumb(id,cls){const m=media(id);if(!m)return cls==="mini"?'<span class="thumb mini empty"></span>':"";
+function thumb(id,cls){const m=media(id);if(!m)return cls==="mini"?'<button class="thumb mini empty" data-act="ficha" data-v="'+esc(id)+'" aria-label="Ver cómo se hace"></button>':"";
   const im=u=>'<img src="'+esc(u)+'" alt="" loading="lazy"'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>';
   return '<button class="thumb '+(cls||"")+(m.kind==="Dibujo"?" draw":"")+'" data-act="ficha" data-v="'+esc(id)+'" aria-label="Ver cómo se hace">'+im(m.imgs[0])+(m.imgs[1]?im(m.imgs[1]):"")+'</button>'}
 function ownFallback(root){/* sin service worker, la foto propia se lee directamente de la caché */
@@ -441,8 +442,18 @@ function vidTop(m,vid){const y=ytId(vid);if(!y)return"";
   return'<div class="yv'+(m&&m.yt?"":" off")+'" id="yv" data-act="yplay" data-v="'+y+'"><img src="https://i.ytimg.com/vi/'+y+'/hqdefault.jpg" alt=""><span class="yp">▶</span></div>'}
 function vidLinks(m,vid){if(!vid)return"";const y=ytId(vid);
   return'<div class="pl-btns">'+(y&&!(m&&m.yt)?'<button class="btn small" data-act="yplay" data-v="'+y+'">▶ Ver vídeo</button> ':"")+'<a class="btn small sec" href="'+esc(vid)+'" target="_blank" rel="noopener">'+(y?"Abrir en YouTube":"▶ Ver vídeo")+'</a></div>'}
-function playYT(y){const b=$("#yv");if(!b)return;b.classList.remove("off");b.removeAttribute("data-act");
-  b.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(y)+'?autoplay=1&playsinline=1&rel=0" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';b.scrollIntoView({block:"nearest"})}
+const YT_ERR={2:"El enlace del vídeo no es válido.",5:"Este vídeo no se puede reproducir aquí.",100:"El vídeo no existe o es privado.",101:"El autor de este vídeo no deja verlo fuera de YouTube.",150:"El autor de este vídeo no deja verlo fuera de YouTube.",153:"YouTube no deja reproducir este vídeo dentro de la app."};
+function ytMsg(b,y,t){b.classList.add("msg");b.innerHTML='<div class="ym"><p>'+esc(t)+'</p><p class="sub">Puedes verlo en YouTube o poner otro vídeo en Plan → Cambiar.</p><a class="btn small" href="https://www.youtube.com/watch?v='+encodeURIComponent(y)+'" target="_blank" rel="noopener">Abrir en YouTube</a></div>'}
+/* ¿se puede ver fuera de YouTube? oEmbed responde 401/403 si el autor lo impide y 404 si no existe; null = no se sabe (sin conexión) */
+async function ytCheck(y){try{const r=await fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+y));
+  return r.ok?true:r.status===401||r.status===403?101:r.status===404||r.status===400?100:null}catch(e){return null}}
+async function playYT(y){const b=$("#yv");if(!b)return;b.classList.remove("off","msg");b.removeAttribute("data-act");b.scrollIntoView({block:"nearest"});
+  if(!navigator.onLine){ytMsg(b,y,"Sin conexión: el vídeo necesita internet.");return}
+  const ok=await ytCheck(y);if(!$("#yv"))return;if(ok!==true&&ok!==null){ytMsg(b,y,YT_ERR[ok]);return}
+  b.innerHTML='<iframe src="https://www.youtube.com/embed/'+encodeURIComponent(y)+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  const f=b.querySelector("iframe");f.addEventListener("load",()=>{try{f.contentWindow.postMessage(JSON.stringify({event:"listening",id:"yv"}),"*")}catch(e){}})}
+window.addEventListener("message",e=>{if(!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin))return;let d;try{d=typeof e.data==="string"?JSON.parse(e.data):e.data}catch(x){return}
+  if(d&&d.event==="onError"){const b=$("#yv"),f=b&&b.querySelector("iframe");if(!f)return;const y=(/embed\/([\w-]{11})/.exec(f.src)||[])[1];ytMsg(b,y,YT_ERR[d.info]||"YouTube no deja reproducir este vídeo aquí.")}});
 function openFicha(id){const ex=EX[id];if(!ex)return;const m=media(id),d=$("#ficha"),steps=(window.PASOS||{})[id],vid=(myPlan().video||{})[id];
   let h='<div class="fi"><button class="x" data-act="fclose" aria-label="Cerrar">×</button><h3>'+esc(ex.n)+'</h3>'+(ex.m?'<p class="sub">'+esc(ex.m.map(MUSN).join(" · "))+'</p>':"");
   h+=vidTop(m,vid);
@@ -1009,7 +1020,9 @@ document.addEventListener("click",ev=>{
   else if(a==="pfoto"){st.fotoFor=v;$("#foto").click()}
   else if(a==="psearch"){libSearch($("#pQ").value,v)}
   else if(a==="ppick"){const x=(st.libHits||[])[+b.dataset.i];if(!x)return;const p=myPlan();p.media=p.media||{};p.media[v]=x;savePlan();render()}
-  else if(a==="pvid"){const u=$("#pVid").value.trim(),p=myPlan();p.video=p.video||{};if(u&&!/^https:\/\//i.test(u)){alertBox("El enlace debe empezar por https://");return}if(u)p.video[v]=u;else delete p.video[v];savePlan();render()}
+  else if(a==="pvid"){const u=$("#pVid").value.trim(),p=myPlan();p.video=p.video||{};if(u&&!/^https:\/\//i.test(u)){alertBox("El enlace debe empezar por https://");return}if(u)p.video[v]=u;else delete p.video[v];savePlan();render();
+    const y=ytId(u);if(u&&!y)alertBox("Guardado. Solo los vídeos de YouTube se ven dentro de la app; este se abrirá en su web.");
+    else if(y)ytCheck(y).then(r=>{if(r===101)alertBox("Guardado, pero el autor de este vídeo no deja verlo fuera de YouTube: se abrirá en YouTube. Si prefieres verlo dentro de la app, busca otro vídeo.");else if(r===100)alertBox("No encuentro ese vídeo en YouTube (¿privado o borrado?). Revisa el enlace.")})}
   else if(a==="pname"){const n=$("#pName").value.trim(),p=myPlan();if(!n){alertBox("Escribe un nombre.");return}
     if(p.custom[v])p.custom[v].n=n;else if(n===EX0[v])delete p.names[v];else p.names[v]=n;savePlan();render()}
   else if(a==="pnamereset"){delete myPlan().names[v];savePlan();render()}
