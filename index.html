@@ -102,6 +102,9 @@ textarea{min-height:70px}
 dialog.ficha{border:0;border-radius:14px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}
 dialog.ficha::backdrop{background:rgba(0,0,0,.6)}
 .fi{padding:16px}.fi .x{float:right;background:none;border:0;font-size:28px;line-height:1;color:var(--ink);cursor:pointer}
+.yv{position:relative;margin-top:10px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;cursor:pointer}.yv.off{display:none}
+.yv img{width:100%;height:100%;object-fit:cover;display:block}.yv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:46px;border-radius:12px;background:rgba(220,0,0,.9);color:#fff;display:grid;place-items:center;font-size:22px}
 .frames{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.frames.one{grid-template-columns:1fr}
 .frames figure{margin:0}.frames img{width:100%;border-radius:8px;background:#fff;border:1px solid var(--ln);display:block}
 .frames.draw img{padding:4px}.frames figcaption{font-size:12px;color:var(--mut);text-align:center}
@@ -368,10 +371,11 @@ function wuThumb(id,it,cls){const m=media(it.ex||it.id);if(!m)return'<span class
   return'<button class="thumb '+(cls||"wu")+(m.kind==="Dibujo"?" draw":"")+'" data-act="wfi" data-v="'+esc(id)+'" aria-label="Ver cómo se hace">'+im(m.imgs[0])+(m.imgs[1]?im(m.imgs[1]):"")+'</button>'}
 function openWFicha(id){const it=WUI[id];if(!it)return;if(it.ex&&EX[it.ex])return openFicha(it.ex);const m=media(it.id),d=$("#ficha"),vid=(myPlan().video||{})[it.id];
   let h='<div class="fi"><button class="x" data-act="fclose" aria-label="Cerrar">×</button><h3>'+esc(it.n)+'</h3><p class="sub">'+esc(it.q)+'</p>';
-  if(m)h+='<div class="frames'+(m.imgs.length<2?" one":"")+(m.kind==="Dibujo"?" draw":"")+'">'+m.imgs.slice(0,2).map((u,i)=>'<figure><img src="'+esc(u)+'" alt=""'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>'+(m.imgs.length>1?'<figcaption>'+(i?"Posición final":"Posición inicial")+'</figcaption>':"")+'</figure>').join("")+'</div>';
-  else h+='<p class="sub">Sin imagen. Puedes añadirla en Plan → Calentamiento y movilidad.</p>';
+  h+=vidTop(m,vid);
+  if(m&&!m.yt)h+='<div class="frames'+(m.imgs.length<2?" one":"")+(m.kind==="Dibujo"?" draw":"")+'">'+m.imgs.slice(0,2).map((u,i)=>'<figure><img src="'+esc(u)+'" alt=""'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>'+(m.imgs.length>1?'<figcaption>'+(i?"Posición final":"Posición inicial")+'</figcaption>':"")+'</figure>').join("")+'</div>';
+  else if(!ytId(vid))h+='<p class="sub">Sin imagen. Puedes añadirla en Plan → Calentamiento y movilidad.</p>';
   h+='<div class="lbl">Cómo se hace</div>'+(it.c?'<p class="cue">'+esc(it.c)+'</p>':'<p class="sub">Sin indicaciones todavía.</p>');
-  if(vid)h+='<a class="btn small sec" href="'+esc(vid)+'" target="_blank" rel="noopener">▶ Ver vídeo</a>';
+  h+=vidLinks(m,vid);
   if(m)h+='<p class="src">'+esc(m.credit)+'</p>';
   d.innerHTML=h+'</div>';d.showModal();ownFallback(d)}
 const fsecs=s=>s>=60&&s%60===0?s/60+" min":s+" s";
@@ -432,13 +436,21 @@ function thumb(id,cls){const m=media(id);if(!m)return cls==="mini"?'<span class=
 function ownFallback(root){/* sin service worker, la foto propia se lee directamente de la caché */
   if(navigator.serviceWorker&&navigator.serviceWorker.controller||!window.caches)return;
   (root||document).querySelectorAll("img[data-own]").forEach(async i=>{if(i.dataset.done)return;i.dataset.done=1;const r=await caches.match(ownURL(i.dataset.own));if(r)i.src=URL.createObjectURL(await r.blob())})}
+/* vídeo en la ficha: los de YouTube se ven dentro de la app; los demás se abren en su web */
+function vidTop(m,vid){const y=ytId(vid);if(!y)return"";
+  return'<div class="yv'+(m&&m.yt?"":" off")+'" id="yv" data-act="yplay" data-v="'+y+'"><img src="https://i.ytimg.com/vi/'+y+'/hqdefault.jpg" alt=""><span class="yp">▶</span></div>'}
+function vidLinks(m,vid){if(!vid)return"";const y=ytId(vid);
+  return'<div class="pl-btns">'+(y&&!(m&&m.yt)?'<button class="btn small" data-act="yplay" data-v="'+y+'">▶ Ver vídeo</button> ':"")+'<a class="btn small sec" href="'+esc(vid)+'" target="_blank" rel="noopener">'+(y?"Abrir en YouTube":"▶ Ver vídeo")+'</a></div>'}
+function playYT(y){const b=$("#yv");if(!b)return;b.classList.remove("off");b.removeAttribute("data-act");
+  b.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(y)+'?autoplay=1&playsinline=1&rel=0" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';b.scrollIntoView({block:"nearest"})}
 function openFicha(id){const ex=EX[id];if(!ex)return;const m=media(id),d=$("#ficha"),steps=(window.PASOS||{})[id],vid=(myPlan().video||{})[id];
   let h='<div class="fi"><button class="x" data-act="fclose" aria-label="Cerrar">×</button><h3>'+esc(ex.n)+'</h3>'+(ex.m?'<p class="sub">'+esc(ex.m.map(MUSN).join(" · "))+'</p>':"");
-  if(m)h+='<div class="frames'+(m.imgs.length<2?" one":"")+(m.kind==="Dibujo"?" draw":"")+'">'+m.imgs.slice(0,2).map((u,i)=>'<figure><img src="'+esc(u)+'" alt=""'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>'+(m.imgs.length>1?'<figcaption>'+(i?"Posición final":"Posición inicial")+'</figcaption>':"")+'</figure>').join("")+'</div>';
-  else h+='<p class="sub">Sin imagen. Puedes añadirla en Plan → Cambiar.</p>';
+  h+=vidTop(m,vid);
+  if(m&&!m.yt)h+='<div class="frames'+(m.imgs.length<2?" one":"")+(m.kind==="Dibujo"?" draw":"")+'">'+m.imgs.slice(0,2).map((u,i)=>'<figure><img src="'+esc(u)+'" alt=""'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>'+(m.imgs.length>1?'<figcaption>'+(i?"Posición final":"Posición inicial")+'</figcaption>':"")+'</figure>').join("")+'</div>';
+  else if(!ytId(vid))h+='<p class="sub">Sin imagen. Puedes añadirla en Plan → Cambiar.</p>';
   const list=steps||(m&&m.ins)||null;
   h+='<div class="lbl">Cómo se hace</div>'+(list?'<ol>'+list.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>'+(!steps&&m&&m.ins?'<p class="sub">Indicaciones de la biblioteca, en inglés.</p>':""):"")+(ex.cue?'<p class="cue">'+esc(ex.cue)+'</p>':"")+(!list&&!ex.cue?'<p class="sub">Sin indicaciones todavía.</p>':"");
-  if(vid)h+='<a class="btn small sec" href="'+esc(vid)+'" target="_blank" rel="noopener">▶ Ver vídeo</a>';
+  h+=vidLinks(m,vid);
   if(m)h+='<p class="src">'+esc(m.credit)+'</p>';
   d.innerHTML=h+'</div>';d.showModal();ownFallback(d)}
 let LIB=null;
@@ -934,7 +946,8 @@ const W=id.startsWith("w-"),wb=W&&wBase(id),m=media(id),M=W?(wb?{f:1}:{}):MEDIA0
     '<details class="pl-new"><summary>Buscar otra imagen en la biblioteca</summary><p class="sub">Dibujos y fotos libres. La búsqueda va en inglés.</p><div class="srch" style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px"><input id="pQ" value="'+esc(q)+'" placeholder="p. ej. incline press"><button class="btn small" style="margin:0" data-act="psearch" data-v="'+esc(id)+'">Buscar</button></div><div class="sub" id="pResSt"></div><div class="res" id="pRes"></div></details>'+
     '<div class="lbl">Vídeo (opcional): enlace de YouTube u otra web</div><input id="pVid" value="'+esc(vid)+'" placeholder="https://…"><div class="pl-btns"><button class="btn small" data-act="pvid" data-v="'+esc(id)+'">Guardar vídeo</button></div>'
   return h}
-function wThumbBig(id){const m=media(id);if(!m)return"";const im=u=>'<img src="'+esc(u)+'" alt=""'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>';return'<span class="thumb big'+(m.kind==="Dibujo"?" draw":"")+'" style="cursor:default">'+im(m.imgs[0])+(m.imgs[1]?im(m.imgs[1]):"")+'</span>'}
+function wThumbBig(id){const m=media(id);if(!m)return"";const k=Object.keys(WUI).find(x=>WUI[x].id===id&&!WUI[x].ex);
+  if(k)return wuThumb(k,WUI[k],"big");const im=u=>'<img src="'+esc(u)+'" alt=""'+(m.own?' data-own="'+esc(m.own)+'"':"")+'>';return'<span class="thumb big'+(m.kind==="Dibujo"?" draw":"")+'" style="cursor:default">'+im(m.imgs[0])+(m.imgs[1]?im(m.imgs[1]):"")+'</span>'}
 function wEditor(key,gi,ii,it){const v=key+"|"+gi+"|"+ii,L=wuList(key),last=L[gi][1].length-1;
   let h='<div class="pl-ed"><div class="lbl" style="margin-top:0">Nombre</div><input id="wN" value="'+esc(it.n)+'">'+
    '<div class="lbl">Cuánto (series, repeticiones o tiempo)</div><input id="wQ" value="'+esc(it.q)+'">'+
@@ -990,7 +1003,8 @@ document.addEventListener("click",ev=>{
   else if(a==="wreset"){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Pulsa otra vez: se pierden tus cambios en esta rutina";return}
     delete myPlan().wu[v];st.pedit=null;savePlan();render()}
   else if(a==="wfi"){openWFicha(v)}
-  else if(a==="fclose"){$("#ficha").close()}
+  else if(a==="yplay"){playYT(v)}
+  else if(a==="fclose"){const d=$("#ficha");d.close();d.innerHTML=""}
   else if(a==="pimg"){const x=b.dataset.x,p=myPlan(),M=MEDIA0[x]||{},def=x.startsWith("w-")?(wBase(x)?"f":"none"):M.d?"d":(M.f||M.w)?"f":"none";if(v==="lib"||v==="own")return;p.media=p.media||{};const hv=ytId((p.video||{})[x]);if(v==="vid"&&hv)delete p.media[x];else if(v===def&&!hv)delete p.media[x];else p.media[x]={t:v};savePlan();render()}
   else if(a==="pfoto"){st.fotoFor=v;$("#foto").click()}
   else if(a==="psearch"){libSearch($("#pQ").value,v)}
@@ -1047,7 +1061,8 @@ document.addEventListener("change",ev=>{
 
 /* ---------- arranque ---------- */
 document.getElementById("foto").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f&&st.fotoFor)ownPhoto(f,st.fotoFor);e.target.value=""});
-document.getElementById("ficha").addEventListener("click",e=>{if(e.target.id==="ficha")e.target.close()});
+document.getElementById("ficha").addEventListener("close",e=>{if(!e.target.open)e.target.innerHTML=""});
+document.getElementById("ficha").addEventListener("click",e=>{if(e.target.id==="ficha"){e.target.close();e.target.innerHTML=""}});
 document.getElementById("imp").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importBackup(f);e.target.value=""});
 render();
 ghSync();
