@@ -1,6 +1,6 @@
 // Permite usar la app sin conexión (gimnasio sin cobertura).
 // Al cambiar la app, sube VERSION para que el móvil descargue la nueva.
-const VERSION = "fuerza-v9";
+const VERSION = "fuerza-v10";
 const IMAGENES = "fuerza-img";   // imágenes de ejercicios: se conservan entre versiones
 const FOTOS = "fuerza-fotos";    // tus fotos: las guarda la propia app
 const ARCHIVOS = ["./", "index.html", "manifest.json", "icono-192.png", "icono-512.png", "img/pasos.js"];

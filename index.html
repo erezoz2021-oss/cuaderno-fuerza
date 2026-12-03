@@ -203,6 +203,10 @@ summary{cursor:pointer;font-weight:600}
 .dl{font-size:14px;margin-top:6px}
 .rule{background:var(--sf);border-radius:12px;padding:12px 14px;margin-top:10px}
 .rule p{margin:6px 0 0}
+details.why{border-top:1px solid var(--ln);margin-top:8px}details.why>summary{cursor:pointer;font-weight:600;padding:9px 0 3px;color:var(--blue)}
+details.why p{font-size:15px;line-height:1.45}
+.tg{display:inline-block;font:700 11px Barlow,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:1px 6px;border-radius:5px;vertical-align:1px}
+.tg.e{background:color-mix(in srgb,var(--grn) 22%,var(--bg));color:var(--grn)}.tg.c{background:color-mix(in srgb,var(--yel) 28%,var(--bg));color:light-dark(#8a6400,var(--yel))}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:9px;background:var(--bg);border:1px solid var(--ln);margin-left:6px;vertical-align:2px}
 .banner{border-radius:12px;padding:12px 14px;margin-top:14px;background:color-mix(in srgb,var(--yel) 20%,transparent);border-left:4px solid var(--yel);font-size:15px}
 .empty{padding:22px;text-align:center;color:var(--mut);background:var(--sf);border-radius:12px;margin-top:12px}
@@ -897,17 +901,65 @@ function lineChart(el,pts,o){
   el.innerHTML=s+'</svg>';
 }
 
+/* ---------- Guía: por qué el plan es así ----------
+   E = lo que dice el estudio (ACSM 2026, Currier et al., tabla 6 y resultados); C = criterio práctico (no lo dice el estudio). */
+const WHY=[
+ ["Qué es la evidencia y qué es criterio",[
+  ["E","El plan se apoya en el Position Stand del ACSM 2026 (Currier, Schoenfeld, Phillips y cols.), que reúne revisiones sistemáticas de ensayos con más de 38.000 personas. El entrenamiento de fuerza es seguro para adultos sanos de cualquier edad: no aumentó los eventos adversos graves."],
+  ["C","Muchas decisiones (ejercicios concretos, descansos, orden dentro de cada bloque, cuidado de la espalda) no las fija el estudio: son criterio práctico adaptado a ti. En cada apartado verás marcado qué es cada cosa."],
+  ["E","Límite a tener en cuenta: buena parte de los ensayos se hicieron con personas sin mucha experiencia. Los autores señalan que la experiencia influye poco en los resultados de fuerza e hipertrofia, pero conviene saberlo."]]],
+ ["Semana: Torso / Pierna, 4 días",[
+  ["E","La fuerza mejora más entrenando cada músculo 2 o más días por semana."],
+  ["E","Para la hipertrofia la frecuencia da igual si el volumen semanal es el mismo (de 1 a más de 5 días por semana): lo que cuenta es el número de series."],
+  ["C","Torso A y B + Pierna A y B consigue que cada músculo se trabaje 2 veces por semana con sesiones manejables. La carrera va el jueves (tu tarde ocupada) y separa las dos sesiones de pierna; el sábado es opcional (Z2 largo + movilidad y core); el domingo, descanso."]]],
+ ["Orden de la sesión",[
+  ["E","La fuerza mejora más cuando el ejercicio de fuerza va al principio de la sesión que al final."],
+  ["E","Para la hipertrofia el orden de los ejercicios no influye."],
+  ["C","Por eso: calentamiento → potencia → fuerza → hipertrofia → core → cardio Z2. La potencia va antes que la fuerza porque necesita estar fresco para moverse rápido y son muy pocas repeticiones; casi no resta para lo que viene después. El cardio va al final para no llegar cansado a lo pesado."]]],
+ ["Bloque 1 · Potencia",[
+  ["E","La potencia mejora más con cargas moderadas (30–70% del 1RM), haciendo la subida lo más rápida posible, y con volumen bajo o moderado: series × repeticiones ≤ 24. Con más volumen no mejora más."],
+  ["E","También la mejoran la halterofilia olímpica y las máquinas de inercia (flywheel)."],
+  ["C","Por eso es poco a propósito: balón medicinal 3 × 5 (15), press explosivo en máquina 3 × 5 (15) y salto al cajón 4 × 4 (16), un ejercicio por sesión. El estudio no aclara si las 24 son por ejercicio o por sesión; con un solo ejercicio da igual."],
+  ["C","Se corta la serie si se nota que la velocidad cae: una repetición lenta ya no entrena potencia. Halterofilia descartada por tu espalda. Salto con bajada controlada y pocas tomas de contacto. No cuenta como volumen de hipertrofia."]]],
+ ["Bloque 2 · Fuerza",[
+  ["E","La fuerza mejora más con: cargas de 80% del 1RM o más (cuanto más pesado, más mejora), 2–3 series por ejercicio y sesión, recorrido completo, al principio de la sesión y 2 o más días por semana."],
+  ["E","Para la fuerza da igual máquina o peso libre, y da igual descansar menos o más de 1 minuto entre series."],
+  ["C","En torso: 3 series de 4–6 o 5–6 repeticiones (≈ 80–87% del 1RM) con RIR 2. En pierna, por tu zona lumbar, la fuerza va con búlgara (6–8) y zancadas (8): ≈ 75–80% del 1RM, algo por debajo del umbral, a cambio de no cargar la columna. Que la máquina o el Smith valgan igual que el peso libre es lo que permite cuidar la espalda sin perder fuerza."],
+  ["C","Descanso de 2,5 min: el estudio no lo exige, pero ayuda a repetir el peso en las 3 series."]]],
+ ["Bloque 3 · Hipertrofia",[
+  ["E","El músculo crece más con más volumen: 10 o más series por músculo y semana (más series, más crecimiento). El número exacto óptimo no se puede determinar."],
+  ["E","El crecimiento es parecido con cargas ligeras (30% del 1RM) que pesadas (100%), y no hace falta llegar al fallo. Las fases excéntricas (bajada) ayudan."],
+  ["C","De ahí los rangos de 8–20 repeticiones con RIR 1–2 y el objetivo de 10–20 series por músculo que ves en Plan → Vistazo. El techo de 20 es prudencia (recuperación, espalda), no un límite del estudio. Bíceps y tríceps con 6 o más directas porque ya trabajan en los press y remos. Baja controlada en todas las repeticiones."],
+  ["C","Las superseries (A, B) solo ahorran tiempo: el estudio no tiene datos suficientes sobre si cambian el crecimiento."]]],
+ ["Esfuerzo: RIR 2, sin fallo",[
+  ["E","Llegar al fallo no mejora más ni la fuerza, ni la hipertrofia, ni la potencia."],
+  ["C","RIR 2 (dejar 2 repeticiones en reserva) da el mismo estímulo con menos fatiga y menos riesgo para la espalda. De vez en cuando se lleva al fallo la última serie de un ejercicio de máquina solo para comprobar que tu RIR es real; nunca en búlgara, zancadas ni press pesados."]]],
+ ["Progresión y periodización",[
+  ["E","Para la fuerza, más carga es mejor (dosis-respuesta). La periodización (lineal, ondulante o ninguna) no cambió los resultados de forma consistente."],
+  ["C","Por eso una progresión sencilla: doble progresión (primero repeticiones, luego peso) y descarga solo cuando lo piden las señales, sin bloques complicados. Las semanas 1–2 de calibración (RIR 3–4) y mantener las series fijas 8 semanas también son criterio práctico."]]],
+ ["Tu espalda",[
+  ["C","El estudio no trata el dolor lumbar: todo lo de la espalda es criterio adaptado a lo que tú toleras. Nada de carga axial ni bisagra con peso (sentadilla, peso muerto, prensa, hack, hip thrust en máquina); sí zancadas con mancuernas, búlgara, Smith en press y hip thrust a una pierna con tu peso."],
+  ["E","Lo que sí respalda el estudio: máquina y peso libre dan la misma fuerza, así que elegir variantes que no cargan la columna no te hace perder resultados."],
+  ["C","La escala de molestia lumbar (0–10) decide si sigues, congelas la carga o cambias de ejercicio."]]],
+ ["Carrera y cardio",[
+  ["E","Sobre combinar fuerza con resistencia (correr) no hay datos suficientes para saber si afecta a la fuerza, la potencia o la hipertrofia."],
+  ["C","Por prudencia, la carrera va en jueves, lejos de las sesiones de pierna, y el cardio después de la fuerza es Z2 suave (elíptica y escaleras) para que sume salud sin restar recuperación."]]],
+ ["Calentamiento y movilidad",[
+  ["C","El estudio no evalúa el calentamiento. Las rutinas son criterio práctico: subir temperatura, movilizar las articulaciones del día, activar glúteo y escápulas, y series de aproximación antes de lo pesado; sin flexión cargada ni estiramientos agresivos de la zona lumbar."]]]
+];
+function vWhy(){return'<div class="rule"><b>Por qué el plan es así</b><p class="mut">Toca cada apartado. <span class="tg e">Estudio</span> = lo dice el ACSM 2026 · <span class="tg c">Criterio</span> = decisión práctica para ti.</p>'+
+  WHY.map(([t,items])=>'<details class="why"><summary>'+esc(t)+'</summary>'+items.map(([k,x])=>'<p><span class="tg '+(k==="E"?"e":"c")+'">'+(k==="E"?"Estudio":"Criterio")+'</span> '+esc(x)+'</p>').join("")+'</details>').join("")+'</div>'}
 function vGuia(){
   const sd=st.settings.startDate||"";
   const bd=daysSinceBackup();
-  return '<h1>Guía</h1><p class="sub">Reglas del plan, basadas en el Position Stand del ACSM 2026 (Currier et al.).</p>'+
+  return '<h1>Guía</h1><p class="sub">Reglas del plan, basadas en el Position Stand del ACSM 2026 (Currier et al.), y por qué está diseñado así.</p>'+vWhy()+
   vSyncCfg()+
   '<div class="rule"><b>Copia manual</b><p>Además de la sincronización, puedes guardar o recuperar una copia en archivo.</p><p class="mut">'+(bd==null?"Aún no hay ninguna copia.":"Última copia o sincronización: "+(bd===0?"hoy":"hace "+bd+" días")+".")+' '+doneCount()+' sesiones registradas.</p><button class="btn small" data-act="export">Exportar copia</button> <button class="btn small sec" data-act="import">Importar copia</button></div>'+
   '<div class="rule"><b>Doble progresión</b><p>Sube repeticiones dentro del rango. Cuando todas las series llegan al tope con el RIR objetivo, sube el peso (Smith +2,5 kg · mancuernas al siguiente par · máquina una placa) y vuelve al mínimo del rango. La app te lo propone en cada ejercicio.</p></div>'+
   '<div class="rule"><b>Esfuerzo: RIR 2</b><p>El fallo muscular no aporta nada. Para afinar tu RIR, cada 2–3 semanas lleva al fallo solo la última serie de un ejercicio en máquina (extensión, aperturas, curl femoral, laterales). <b>Nunca</b> en la búlgara, las zancadas ni los press pesados.</p></div>'+
   '<div class="rule"><b>Espalda: prioridad absoluta</b><p>0–2 y se va al día siguiente: sigue normal. 3–4 o dura más de 24 h: congela la carga 1–2 semanas. ≥5 o la molestia de siempre: cambia de ejercicio.</p></div>'+
   '<div class="rule"><b>Estancamiento (3 sesiones)</b><p>1. Revisa sueño, comida y estrés. 2. Baja un 10% y vuelve a subir, o cambia el rango. 3. Cambia a una variante.</p></div>'+
-  '<div class="rule"><b>Potencia</b><p>30–70% del 1RM, máxima velocidad, ≤24 repeticiones por ejercicio. Corta la serie si cae la velocidad. No cuenta como volumen de hipertrofia.</p></div>'+
+  '<div class="rule"><b>Potencia</b><p>30–70% del 1RM, máxima velocidad, series × repeticiones ≤ 24 por sesión. Corta la serie si cae la velocidad. No cuenta como volumen de hipertrofia.</p></div>'+
   '<div class="rule"><b>Volumen</b><p>10–20 series por músculo y semana. Las primeras 8 semanas el número de series no cambia: solo progresa la carga.</p></div>'+
   '<div class="rule"><b>Semana de descarga</b><p>Cuando lo pidan las señales (varios ejercicios estancados, cansancio, espalda cargada): mismo peso, la mitad de series, RIR 4.</p><label class="chk"><input type="checkbox" data-act="deload"'+(isDeload()?" checked":"")+'><span>Estoy en semana de descarga</span></label></div>'+
   '<div class="rule"><b>Inicio del plan</b><p>Las semanas 1–2 son de calibración (RIR 3–4). Se fija sola el día de tu primera sesión.</p><input type="date" data-f="startDate" value="'+esc(sd)+'"></div>'+
