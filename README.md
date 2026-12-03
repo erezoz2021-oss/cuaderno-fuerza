@@ -33,6 +33,17 @@ ejercicios de cada día. En cada uno, «Cambiar» permite ponerle otro nombre, c
 catálogo o crear uno nuevo. La personalización se guarda en `settings.plan` (`names`, `custom`,
 `slots`) y viaja en `sesiones.json` con la sincronización.
 
+## Imágenes de los ejercicios
+
+- `img/ex/` — dibujo y/o foto por defecto de cada ejercicio (reducidos); `img/media.json` dice cuál es cuál.
+- `img/pasos.js` — «Cómo se hace» de cada ejercicio, en español.
+- `img/dibujos.json` — lista de dibujos libres de wger para el buscador del editor.
+- En Plan → Cambiar se elige dibujo, foto, una de la biblioteca o una foto propia, y un vídeo opcional
+  (`settings.plan.media` y `settings.plan.video`). Las fotos propias se guardan en el móvil y se suben
+  a `fotos/` del repositorio privado de datos.
+- Créditos: dibujos de Everkinetic (CC BY-SA 3.0) y fotos vía wger.de (CC BY-SA); fotos de
+  Free Exercise DB (dominio público).
+
 ## Análisis
 
 Fuerza estimada (1RM de Epley) por ejercicio, estado de cada ejercicio (progresa, estable,
