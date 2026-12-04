@@ -677,7 +677,8 @@ function newSession(dayKey){
   });
   st.active=id;saveSession(doc);
 }
-const act=()=>st.active&&st.sessions[st.active];
+/* la sesión en curso; si se borró en otro dispositivo (llega por la sincronización) o está incompleta, se deja de considerar abierta */
+const act=()=>{const s=st.active&&st.sessions[st.active];if(s&&!s.deleted&&s.ex&&DAYS[s.day])return s;if(st.active){st.active=null;ls.set("active",null)}return null};
 
 /* ---------- temporizador (por marca de tiempo) ---------- */
 let actx=null,tInt=null;
@@ -760,7 +761,7 @@ function vSession(){
   let cur="";
   d.slots.forEach((slot,i)=>{
     if(slot.b!==cur){cur=slot.b;h+=blockHead(cur)}
-    h+=exCard(s,slot,i);
+    if(s.ex[i]&&s.ex[i].sets)h+=exCard(s,slot,i);
   });
   h+=blockHead("Z")+'<div class="card">'+CARDIO.map((w,i)=>'<label class="chk"><input type="checkbox" data-act="cardio" data-v="'+i+'"'+(s.cardio.includes(i)?" checked":"")+'><span>'+esc(w)+'</span></label>').join("")+'</div>';
   h+='<p class="sub" style="margin-top:14px">Si te sobra tiempo, la movilidad del sábado también vale al terminar:</p>'+routine("movil",null,false);
